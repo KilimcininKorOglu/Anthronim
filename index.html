@@ -322,6 +322,22 @@
 
     let regEmailValue = '';
 
+    const REG_ERRORS = {
+      too_many_requests: '{{reg_too_many}}',
+      email_invalid: '{{reg_email_invalid}}',
+      code_already_sent: '{{reg_already_sent}}',
+      email_send_failed: '{{reg_send_failed}}',
+      code_required: '{{reg_code_required}}',
+      registration_missing: '{{reg_missing}}',
+      attempts_exceeded: '{{reg_attempts_exceeded}}',
+      code_invalid: '{{reg_code_invalid}}',
+    };
+
+    function regErrorText(error = {}) {
+      const code = error.attempts_left === 0 ? 'attempts_exceeded' : error.code;
+      return (REG_ERRORS[code] || '{{error_occurred}}').replace('{n}', error.attempts_left);
+    }
+
     // Returns the response body, or null after it has shown the error.
     async function postStep(url, payload, btn) {
       btn.disabled = true;
@@ -335,7 +351,7 @@
         });
         const data = await res.json();
         if (res.ok) return data;
-        byId('regMsg').textContent = data.error?.message || '{{error_occurred}}';
+        byId('regMsg').textContent = regErrorText(data.error);
       } catch {
         byId('regMsg').textContent = '{{connection_error}}';
       } finally {

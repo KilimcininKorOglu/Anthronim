@@ -356,6 +356,7 @@ function sendJson(res, status, data) {
 }
 
 // --- Registration ---
+// Each error carries a stable `code`, which index.html maps to a translated text.
 
 // Counts the request and returns false when the IP is over its limit.
 function allowRegistration(ip) {
@@ -377,7 +378,7 @@ async function handleRegistration(req, res, pathname) {
     return;
   }
   if (!allowRegistration(getClientIp(req))) {
-    sendJson(res, 429, { error: { type: 'rate_limit_error', message: `[Proxy] Too many requests from this IP. Limit: ${REG_MAX_PER_IP} per ${REG_IP_WINDOW_MS / 60000} minutes` } });
+    sendJson(res, 429, { error: { type: 'rate_limit_error', code: 'too_many_requests', message: `[Proxy] Too many requests from this IP. Limit: ${REG_MAX_PER_IP} per ${REG_IP_WINDOW_MS / 60000} minutes` } });
     return;
   }
   const body = await readJsonBody(req);
@@ -393,11 +394,11 @@ function textField(body, name) {
 async function handleRegister(req, res, body) {
   const email = textField(body, 'email').toLowerCase();
   if (!email || !EMAIL_REGEX.test(email)) {
-    sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] A valid email address is required' } });
+    sendJson(res, 400, { error: { type: 'invalid_request_error', code: 'email_invalid', message: '[Proxy] A valid email address is required' } });
     return;
   }
   if (hasRecentRegistration(email)) {
-    sendJson(res, 429, { error: { type: 'rate_limit_error', message: '[Proxy] A verification code has already been sent to this email. Please wait 5 minutes.' } });
+    sendJson(res, 429, { error: { type: 'rate_limit_error', code: 'code_already_sent', message: '[Proxy] A verification code has already been sent to this email. Please wait 5 minutes.' } });
     return;
   }
   const code = generateVerificationCode();
@@ -408,7 +409,7 @@ async function handleRegister(req, res, body) {
   } catch (err) {
     deleteRegistration(regId);
     console.error('Email send failed:', err.message);
-    sendJson(res, 500, { error: { type: 'api_error', message: '[Proxy] Failed to send verification email. Please try again or contact the administrator' } });
+    sendJson(res, 500, { error: { type: 'api_error', code: 'email_send_failed', message: '[Proxy] Failed to send verification email. Please try again or contact the administrator' } });
     return;
   }
   sendJson(res, 200, { message: 'Verification code sent' });
@@ -418,21 +419,21 @@ function handleVerify(res, body) {
   const email = textField(body, 'email').toLowerCase();
   const code = textField(body, 'code');
   if (!email || !code) {
-    sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] Email and verification code are required' } });
+    sendJson(res, 400, { error: { type: 'invalid_request_error', code: 'code_required', message: '[Proxy] Email and verification code are required' } });
     return;
   }
   const reg = findRegistration(email);
   if (!reg) {
-    sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] No active registration found. Please register again.' } });
+    sendJson(res, 400, { error: { type: 'invalid_request_error', code: 'registration_missing', message: '[Proxy] No active registration found. Please register again.' } });
     return;
   }
   if (reg.attempts >= 3) {
-    sendJson(res, 429, { error: { type: 'rate_limit_error', message: '[Proxy] Attempt limit exceeded. Please wait 5 minutes and register again.' } });
+    sendJson(res, 429, { error: { type: 'rate_limit_error', code: 'attempts_exceeded', message: '[Proxy] Attempt limit exceeded. Please wait 5 minutes and register again.' } });
     return;
   }
   if (hashToken(code) !== reg.code) {
     incrementRegistrationAttempts(reg.id);
-    sendJson(res, 400, { error: { type: 'invalid_request_error', message: `[Proxy] Invalid verification code. ${2 - reg.attempts} attempts remaining.` } });
+    sendJson(res, 400, { error: { type: 'invalid_request_error', code: 'code_invalid', attempts_left: 2 - reg.attempts, message: `[Proxy] Invalid verification code. ${2 - reg.attempts} attempts remaining.` } });
     return;
   }
   deactivateTokenByEmail(email);
