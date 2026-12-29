@@ -1,3 +1,4 @@
+import './env.js'; // Must stay the first import, see env.js.
 import http from 'node:http';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -6,7 +7,6 @@ import { handleAdmin, ADMIN_PATH, getClientIp } from './admin.js';
 import { renderTemplate, getLang, translations } from './lang.js';
 import { fetchRawModels } from './models.js';
 
-loadDotEnv();
 initDb();
 cleanupOldLogs();
 cleanupExpiredRegistrations();
@@ -586,29 +586,6 @@ async function runBenchmarks() {
 
 const benchWarmup = setTimeout(runBenchmarks, 30000);
 const benchTimer = setInterval(runBenchmarks, BENCH_INTERVAL);
-
-function loadDotEnv() {
-  try {
-    const envPath = new URL('.env', import.meta.url);
-    const content = fs.readFileSync(envPath, 'utf8');
-    for (const rawLine of content.split('\n')) {
-      const line = rawLine.trim();
-      if (!line || line.startsWith('#')) continue;
-      const match = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
-      if (!match) continue;
-      const key = match[1];
-      let value = match[2];
-      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-        value = value.slice(1, -1);
-      }
-      if (!(key in process.env)) process.env[key] = value;
-    }
-  } catch (err) {
-    if (err.code !== 'ENOENT') {
-      console.error('.env yükleme hatası:', err.message);
-    }
-  }
-}
 
 const MAX_BODY_MB = process.env.PROXY_MAX_BODY_MB || '10';
 const MAX_BODY = parseInt(MAX_BODY_MB, 10) * 1024 * 1024;

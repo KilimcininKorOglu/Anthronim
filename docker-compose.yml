@@ -34,6 +34,7 @@ services:
       - .env
     volumes:
       - ./index.js:/app/index.js
+      - ./env.js:/app/env.js
       - ./db.js:/app/db.js
       - ./admin.js:/app/admin.js
       - ./lang.js:/app/lang.js
