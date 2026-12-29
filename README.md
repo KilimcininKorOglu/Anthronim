@@ -2,7 +2,7 @@
 
 NVIDIA NIM'in OpenAI uyumlu uç noktasını Anthropic Messages API olarak sunan bir Node.js proxy'sidir. Claude Code ve Anthropic formatını konuşan diğer istemciler, herhangi bir kod değişikliği olmadan NVIDIA tarafında barındırılan açık kaynak modelleri (Minimax, GLM, Llama, DeepSeek, Qwen vb.) bu sunucu üzerinden çağırabilir.
 
-Güncel sürüm: **1.4.0**. Sürüm geçmişi için [`CHANGELOG.md`](CHANGELOG.md) dosyasına bakın.
+Güncel sürüm ve sürüm geçmişi için [`CHANGELOG.md`](CHANGELOG.md) dosyasına bakın.
 
 ## Özellikler
 
@@ -199,8 +199,8 @@ Oturum içinde model geçişi `/model opus`, `/model sonnet` veya `/model haiku`
 | GET     | `/stats`                | Public istatistikler (toplam istek, bugün, aktif kullanıcı, saatlik, model) |
 | POST    | `/v1/messages`          | Anthropic Messages API. `stream: true` geldiğinde SSE ile akıtılır          |
 | OPTIONS | `*`                     | CORS ön kontrolü                                                            |
-| GET     | `/admin`                | Yönetim paneli arayüzü (Basic Auth)                                         |
-| GET     | `/admin/logs`           | Upstream hata log görüntüleyici (Basic Auth)                                |
+| GET     | `/admin`                | Yönetim paneli arayüzü (oturum veya Basic Auth)                                         |
+| GET     | `/admin/logs`           | Upstream hata log görüntüleyici (oturum veya Basic Auth)                                |
 | GET     | `/admin/api/stats`      | Toplam istatistikler JSON                                                   |
 | GET     | `/admin/api/logs`       | Filtrelenebilir istek logları JSON                                          |
 | GET     | `/admin/api/keys`       | API anahtarı listesi (maskelenmiş)                                          |
@@ -246,8 +246,8 @@ Tutarlı yedek (sunucu çalışırken güvenli):
 
 ```bash
 # Docker ortamında
-docker compose exec app sh -c 'sqlite3 /app/data/anthronim.db ".backup /app/data/backup.db"'
-docker compose cp app:/app/data/backup.db ./anthronim-$(date +%F).db
+docker compose exec anthronim node -e 'require("better-sqlite3")("/app/data/anthronim.db").backup("/app/data/backup.db")'
+docker compose cp anthronim:/app/data/backup.db ./anthronim-$(date +%F).db
 
 # Doğrudan (sqlite3 CLI kuruluysa)
 sqlite3 ./docker-data/anthronim.db ".backup ./anthronim-$(date +%F).db"
@@ -272,7 +272,7 @@ Yedekleri birincil sunucu diskinin dışında (nesne depolama, ayrı disk) sakla
 
 ## Yönetim Paneli
 
-`ADMIN_USER` ve `ADMIN_PASS` ortam değişkenleri ayarlandığında `/admin` yolu aktif olur. Tarayıcı HTTP Basic Auth penceresi gösterir.
+`ADMIN_USER` ve `ADMIN_PASS` ortam değişkenleri ayarlandığında `/admin` yolu aktif olur. Tarayıcıda giriş sayfası (`/admin/login`) açılır. API istemcileri HTTP Basic Auth kullanabilir.
 
 Panel sunar:
 - İstek istatistikleri (toplam, son 24 saat, aktif anahtar/token, hata oranı)
@@ -284,7 +284,7 @@ Panel sunar:
 - Benchmark model yönetimi (ekleme, silme, etkinleştirme/devre dışı bırakma)
 - NVIDIA model kataloğu
 
-Admin kimlik doğrulaması (Basic Auth), proxy erişim anahtarından bağımsızdır. HTTP Basic Auth base64 kodlaması kullanır; üretim ortamında TLS (reverse proxy) ardında çalıştırılması önerilir.
+Admin kimlik doğrulaması, proxy erişim anahtarından bağımsızdır. HTTP Basic Auth base64 kodlaması kullanır ve oturum cookie'si `Secure` işaretlidir; üretim ortamında TLS (reverse proxy) ardında çalıştırılması önerilir.
 
 ## Sürüm Geçmişi
 
