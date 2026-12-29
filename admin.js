@@ -111,47 +111,56 @@ export function getClientIp(req) {
   return req.socket.remoteAddress;
 }
 
+function isLockedOut(record) {
+  return !!record && record.count >= MAX_FAILURES && Date.now() < record.resetAt;
+}
+
+// Counts one failed attempt. Callers must pass a record they read on the same
+// synchronous tick, or concurrent requests can reset the counter.
+function recordFailure(ip, record) {
+  const now = Date.now();
+  if (!record || now >= record.resetAt) {
+    if (authFailures.size >= AUTH_FAILURES_MAP_MAX) authFailures.delete(authFailures.keys().next().value);
+    authFailures.set(ip, { count: 1, resetAt: now + LOCKOUT_MS, lockoutCount: record?.lockoutCount || 0 });
+    return;
+  }
+  record.count++;
+  if (record.count >= MAX_FAILURES) {
+    record.lockoutCount = (record.lockoutCount || 0) + 1;
+    record.resetAt = now + LOCKOUT_MS * Math.pow(2, Math.min(record.lockoutCount, 4));
+  }
+}
+
+function redirect(res, location, headers = {}) {
+  res.writeHead(302, { 'Location': location, ...headers });
+  res.end();
+}
+
+// Browsers go to the login page; API clients get a plain text status.
+function denyAccess(req, res, { query = '', status, headers = {}, text }) {
+  if ((req.headers['accept'] || '').includes('text/html')) {
+    redirect(res, ADMIN_PATH + '/login' + query);
+    return;
+  }
+  res.writeHead(status, { 'Content-Type': 'text/plain', ...headers });
+  res.end(text);
+}
+
 function requireAuth(req, res) {
-  const jwt = parseCookie(req, 'admin_token');
-  if (verifyJwt(jwt)) return true;
+  if (verifyJwt(parseCookie(req, 'admin_token'))) return true;
   const ip = getClientIp(req);
   const record = authFailures.get(ip);
-  if (record && record.count >= MAX_FAILURES && Date.now() < record.resetAt) {
-    const accept = req.headers['accept'] || '';
-    if (accept.includes('text/html')) {
-      res.writeHead(302, { 'Location': ADMIN_PATH + '/login?error=lockout' });
-      res.end();
-    } else {
-      res.writeHead(429, { 'Content-Type': 'text/plain', 'Retry-After': String(Math.ceil((record.resetAt - Date.now()) / 1000)) });
-      res.end('Too Many Requests');
-    }
+  if (isLockedOut(record)) {
+    const retryAfter = String(Math.ceil((record.resetAt - Date.now()) / 1000));
+    denyAccess(req, res, { query: '?error=lockout', status: 429, headers: { 'Retry-After': retryAfter }, text: 'Too Many Requests' });
     return false;
   }
   if (checkBasicAuth(req)) {
     authFailures.delete(ip);
     return true;
   }
-  const now = Date.now();
-  if (!record || now >= record.resetAt) {
-    const prev = record ? record.lockoutCount || 0 : 0;
-    if (authFailures.size >= AUTH_FAILURES_MAP_MAX) authFailures.delete(authFailures.keys().next().value);
-    authFailures.set(ip, { count: 1, resetAt: now + LOCKOUT_MS, lockoutCount: prev });
-  } else {
-    record.count++;
-    if (record.count >= MAX_FAILURES) {
-      record.lockoutCount = (record.lockoutCount || 0) + 1;
-      const backoff = LOCKOUT_MS * Math.pow(2, Math.min(record.lockoutCount, 4));
-      record.resetAt = Date.now() + backoff;
-    }
-  }
-  const accept = req.headers['accept'] || '';
-  if (accept.includes('text/html')) {
-    res.writeHead(302, { 'Location': ADMIN_PATH + '/login' });
-    res.end();
-  } else {
-    res.writeHead(401, { 'Content-Type': 'text/plain' });
-    res.end('Unauthorized');
-  }
+  recordFailure(ip, record);
+  denyAccess(req, res, { status: 401, text: 'Unauthorized' });
   return false;
 }
 
@@ -234,303 +243,227 @@ function preRenderLogin() {
 }
 const loginHtml = preRenderLogin();
 
+function sendHtml(req, res, pages) {
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'no-store' });
+  res.end(pages[getLang(req)]);
+}
+
+function sendNotFound(res) {
+  sendJson(res, 404, { error: { type: 'not_found', message: '[Proxy] Not found' } });
+}
+
+function sendResult(res, changed, notFoundMessage) {
+  sendJson(res, changed ? 200 : 404, changed ? { ok: true } : { error: notFoundMessage });
+}
+
+// --- Session ---
+
+async function handleLogin(req, res) {
+  const ip = getClientIp(req);
+  // Read the body first, then fetch the failure record. Doing the get, the
+  // lockout check, and the counter update on one synchronous tick (no await
+  // in between) prevents a TOCTOU race where concurrent requests all read a
+  // stale record and overwrite the counter back to 1, bypassing the lockout.
+  const body = await readFormBody(req);
+  const record = authFailures.get(ip);
+  if (isLockedOut(record)) {
+    redirect(res, ADMIN_PATH + '/login?error=lockout');
+    return;
+  }
+  if (!body || !safeEqual(body.username || '', ADMIN_USER) || !safeEqual(body.password || '', ADMIN_PASS)) {
+    recordFailure(ip, record);
+    redirect(res, ADMIN_PATH + '/login?error=invalid');
+    return;
+  }
+  authFailures.delete(ip);
+  const token = signJwt({ user: ADMIN_USER });
+  redirect(res, ADMIN_PATH, { 'Set-Cookie': `admin_token=${token}; Path=${ADMIN_PATH}; HttpOnly; SameSite=Lax; Secure; Max-Age=${JWT_EXPIRY_SEC}` });
+}
+
+// POST-only + requireAuth: a state-changing GET (or cross-site POST, which
+// SameSite=Lax strips of the cookie) cannot force a logout. This matters
+// because logout advances the revocation epoch, killing every token minted so
+// far (including any stolen copy), not just this cookie.
+function handleLogout(req, res) {
+  tokenEpoch = getTokenEpoch() + 1;
+  setSetting('admin_token_epoch', tokenEpoch);
+  redirect(res, ADMIN_PATH + '/login', { 'Set-Cookie': `admin_token=; Path=${ADMIN_PATH}; HttpOnly; SameSite=Lax; Secure; Max-Age=0` });
+}
+
+// --- Collections ---
+
+function handleGetLogs(req, res) {
+  const { searchParams } = new URL(req.url, `http://${req.headers.host}`);
+  const limit = Math.min(parseInt(searchParams.get('limit') || '100', 10), 500);
+  const offset = Math.max(parseInt(searchParams.get('offset') || '0', 10), 0);
+  const statusMin = searchParams.get('status') === 'error' ? 400 : null;
+  sendJson(res, 200, getLogs({ limit, offset, statusMin, model: searchParams.get('model') || null }));
+}
+
+function handleListKeys(req, res) {
+  sendJson(res, 200, listKeys().map(k => ({ ...k, key: maskKey(k.key) })));
+}
+
+function handleListTokens(req, res) {
+  sendJson(res, 200, listTokens().map(t => ({
+    ...t,
+    token: t.plaintext || t.token.slice(0, 12) + '...',
+    plaintext: undefined,
+  })));
+}
+
+// Runs a write and answers 409 when it hits a UNIQUE constraint.
+function sendUnlessDuplicate(res, write, duplicateMessage) {
+  try {
+    write();
+  } catch (err) {
+    if (err.code !== 'SQLITE_CONSTRAINT_UNIQUE') throw err;
+    sendJson(res, 409, { error: duplicateMessage });
+  }
+}
+
+async function handleAddKey(req, res) {
+  const body = await readJsonBody(req);
+  if (!body.key || typeof body.key !== 'string') {
+    sendJson(res, 400, { error: 'key alanı zorunlu' });
+    return;
+  }
+  sendUnlessDuplicate(res, () => sendJson(res, 201, { id: addKey(body.key.trim(), (body.label || '').trim()) }), 'Bu API anahtarı zaten mevcut');
+}
+
+async function handleAddToken(req, res) {
+  const body = await readJsonBody(req);
+  if (!body.token || typeof body.token !== 'string') {
+    sendJson(res, 400, { error: 'token alanı zorunlu' });
+    return;
+  }
+  sendUnlessDuplicate(res, () => sendJson(res, 201, { id: addToken(body.token.trim(), (body.label || '').trim()) }), 'Bu erişim anahtarı zaten mevcut');
+}
+
+async function handleAddBenchmark(req, res) {
+  const body = await readJsonBody(req);
+  if (!body.model || typeof body.model !== 'string') {
+    sendJson(res, 400, { error: 'model alanı zorunlu' });
+    return;
+  }
+  addBenchmarkModel(body.model.trim());
+  sendJson(res, 201, { ok: true });
+}
+
+// --- Single items ---
+
+async function handlePatchKey(req, res, id) {
+  const body = await readJsonBody(req);
+  if (typeof body.isActive !== 'boolean') {
+    sendJson(res, 400, { error: 'isActive (boolean) alanı zorunlu' });
+    return;
+  }
+  sendResult(res, toggleKey(id, body.isActive), 'Anahtar bulunamadı');
+}
+
+// Without AUTH_TOKEN, removing the last active token would open the proxy.
+function isLastActiveToken(id) {
+  return !AUTH_TOKEN_ENV && !listTokens().some(t => t.is_active && t.id !== id);
+}
+
+function handleDeleteToken(req, res, id) {
+  if (isLastActiveToken(id)) {
+    sendJson(res, 400, { error: 'Son aktif erişim anahtarı silinemez' });
+    return;
+  }
+  sendResult(res, removeToken(id), 'Erişim anahtarı bulunamadı');
+}
+
+async function handlePatchToken(req, res, id) {
+  const body = await readJsonBody(req);
+  const label = typeof body.label === 'string' ? body.label.trim() : undefined;
+  const token = typeof body.token === 'string' ? body.token.trim() : undefined;
+  if (label !== undefined || token !== undefined) {
+    sendResult(res, updateToken(id, { label, token }), 'Erişim anahtarı bulunamadı');
+    return;
+  }
+  if (typeof body.isActive !== 'boolean') {
+    sendJson(res, 400, { error: 'isActive, label veya token alanı zorunlu' });
+    return;
+  }
+  if (!body.isActive && isLastActiveToken(id)) {
+    sendJson(res, 400, { error: 'Son aktif erişim anahtarı devre dışı bırakılamaz' });
+    return;
+  }
+  sendResult(res, toggleToken(id, body.isActive), 'Erişim anahtarı bulunamadı');
+}
+
+async function handlePatchBenchmark(req, res, id) {
+  const body = await readJsonBody(req);
+  if (typeof body.isActive !== 'boolean') {
+    sendJson(res, 400, { error: 'isActive alanı zorunlu' });
+    return;
+  }
+  sendResult(res, toggleBenchmarkModel(id, body.isActive), 'Bulunamadı');
+}
+
+// --- Routing ---
+
+// The only routes that answer without authentication.
+const PUBLIC_ROUTES = {
+  'GET /login': (req, res) => sendHtml(req, res, loginHtml),
+  'POST /login': handleLogin,
+};
+
+const ROUTES = {
+  'POST /logout': handleLogout,
+  'GET ': (req, res) => sendHtml(req, res, adminHtml),
+  'GET /logs': (req, res) => sendHtml(req, res, logsHtml),
+  'GET /api/stats': (req, res) => sendJson(res, 200, getStats()),
+  'GET /api/logs': handleGetLogs,
+  'GET /api/models': async (req, res) => sendJson(res, 200, await fetchRawModels()),
+  'GET /api/keys': handleListKeys,
+  'POST /api/keys': handleAddKey,
+  'GET /api/tokens': handleListTokens,
+  'POST /api/tokens': handleAddToken,
+  'GET /api/benchmarks': (req, res) => sendJson(res, 200, listBenchmarkModels()),
+  'POST /api/benchmarks': handleAddBenchmark,
+};
+
+const ITEM_ROUTES = {
+  'DELETE keys': (req, res, id) => sendResult(res, removeKey(id), 'Anahtar bulunamadı'),
+  'PATCH keys': handlePatchKey,
+  'DELETE tokens': handleDeleteToken,
+  'PATCH tokens': handlePatchToken,
+  'DELETE benchmarks': (req, res, id) => sendResult(res, removeBenchmarkModel(id), 'Bulunamadı'),
+  'PATCH benchmarks': handlePatchBenchmark,
+};
+
+async function handleItem(req, res, sub) {
+  const resource = sub.match(/^\/api\/(keys|tokens|benchmarks)\//)?.[1];
+  const handler = ITEM_ROUTES[`${req.method} ${resource}`];
+  if (!handler) {
+    sendNotFound(res);
+    return;
+  }
+  const id = extractIdFromPath(sub);
+  if (isNaN(id)) {
+    sendJson(res, 400, { error: 'Geçersiz ID' });
+    return;
+  }
+  await handler(req, res, id);
+}
+
 export async function handleAdmin(req, res, pathname) {
   if (!adminEnabled) {
-    sendJson(res, 404, { error: { type: 'not_found', message: '[Proxy] Not found' } });
+    sendNotFound(res);
     return;
   }
-
   const sub = pathname.slice(ADMIN_PATH.length);
-
-  if (sub === '/login' && req.method === 'GET') {
-    const lang = getLang(req);
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'no-store' });
-    res.end(loginHtml[lang]);
+  const route = `${req.method} ${sub}`;
+  if (PUBLIC_ROUTES[route]) {
+    await PUBLIC_ROUTES[route](req, res);
     return;
   }
-
-  if (sub === '/login' && req.method === 'POST') {
-    const ip = getClientIp(req);
-    // Read the body first, then fetch the failure record. Doing the get, the
-    // lockout check, and the counter update on one synchronous tick (no await
-    // in between) prevents a TOCTOU race where concurrent requests all read a
-    // stale record and overwrite the counter back to 1, bypassing the lockout.
-    const body = await readFormBody(req);
-    const record = authFailures.get(ip);
-    if (record && record.count >= MAX_FAILURES && Date.now() < record.resetAt) {
-      res.writeHead(302, { 'Location': ADMIN_PATH + '/login?error=lockout' });
-      res.end();
-      return;
-    }
-    if (!body || !safeEqual(body.username || '', ADMIN_USER) || !safeEqual(body.password || '', ADMIN_PASS)) {
-      const now = Date.now();
-      if (!record || now >= record.resetAt) {
-        const prev = record ? record.lockoutCount || 0 : 0;
-        if (authFailures.size >= AUTH_FAILURES_MAP_MAX) authFailures.delete(authFailures.keys().next().value);
-        authFailures.set(ip, { count: 1, resetAt: now + LOCKOUT_MS, lockoutCount: prev });
-      } else {
-        record.count++;
-        if (record.count >= MAX_FAILURES) {
-          record.lockoutCount = (record.lockoutCount || 0) + 1;
-          record.resetAt = Date.now() + LOCKOUT_MS * Math.pow(2, Math.min(record.lockoutCount, 4));
-        }
-      }
-      res.writeHead(302, { 'Location': ADMIN_PATH + '/login?error=invalid' });
-      res.end();
-      return;
-    }
-    authFailures.delete(ip);
-    const token = signJwt({ user: ADMIN_USER });
-    res.writeHead(302, {
-      'Location': ADMIN_PATH,
-      'Set-Cookie': `admin_token=${token}; Path=${ADMIN_PATH}; HttpOnly; SameSite=Lax; Secure; Max-Age=${JWT_EXPIRY_SEC}`,
-    });
-    res.end();
-    return;
-  }
-
   if (!requireAuth(req, res)) return;
-
-  if (sub === '/logout' && req.method === 'POST') {
-    // POST-only + requireAuth above: a state-changing GET (or cross-site POST,
-    // which SameSite=Lax strips of the cookie) can no longer force a logout.
-    // This matters because logout advances the revocation epoch, killing every
-    // token minted so far (including any stolen copy), not just this cookie.
-    tokenEpoch = getTokenEpoch() + 1;
-    setSetting('admin_token_epoch', tokenEpoch);
-    res.writeHead(302, {
-      'Location': ADMIN_PATH + '/login',
-      'Set-Cookie': `admin_token=; Path=${ADMIN_PATH}; HttpOnly; SameSite=Lax; Secure; Max-Age=0`,
-    });
-    res.end();
+  if (ROUTES[route]) {
+    await ROUTES[route](req, res);
     return;
   }
-
-  // GET /admin — Dashboard HTML
-  if (sub === '' && req.method === 'GET') {
-    const lang = getLang(req);
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'no-store' });
-    res.end(adminHtml[lang]);
-    return;
-  }
-
-  // GET /admin/logs — Logs HTML
-  if (sub === '/logs' && req.method === 'GET') {
-    const lang = getLang(req);
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'no-store' });
-    res.end(logsHtml[lang]);
-    return;
-  }
-
-  // GET /admin/api/stats
-  if (sub === '/api/stats' && req.method === 'GET') {
-    sendJson(res, 200, getStats());
-    return;
-  }
-
-  // GET /admin/api/logs
-  if (sub === '/api/logs' && req.method === 'GET') {
-    const url = new URL(req.url, `http://${req.headers.host}`);
-    const limit = Math.min(parseInt(url.searchParams.get('limit') || '100', 10), 500);
-    const offset = Math.max(parseInt(url.searchParams.get('offset') || '0', 10), 0);
-    const status = url.searchParams.get('status');
-    const model = url.searchParams.get('model') || null;
-    sendJson(res, 200, getLogs({ limit, offset, statusMin: status === 'error' ? 400 : null, model }));
-    return;
-  }
-
-  // GET /admin/api/models
-  if (sub === '/api/models' && req.method === 'GET') {
-    sendJson(res, 200, await fetchRawModels());
-    return;
-  }
-
-  // GET /admin/api/keys
-  if (sub === '/api/keys' && req.method === 'GET') {
-    const keys = listKeys().map(k => ({
-      ...k,
-      key: maskKey(k.key),
-    }));
-    sendJson(res, 200, keys);
-    return;
-  }
-
-  // POST /admin/api/keys
-  if (sub === '/api/keys' && req.method === 'POST') {
-    try {
-      const body = await readJsonBody(req);
-      if (!body.key || typeof body.key !== 'string') {
-        sendJson(res, 400, { error: 'key alanı zorunlu' });
-        return;
-      }
-      const id = addKey(body.key.trim(), (body.label || '').trim());
-      sendJson(res, 201, { id });
-    } catch (err) {
-      if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-        sendJson(res, 409, { error: 'Bu API anahtarı zaten mevcut' });
-        return;
-      }
-      throw err;
-    }
-    return;
-  }
-
-  // DELETE /admin/api/keys/:id
-  if (sub.startsWith('/api/keys/') && req.method === 'DELETE') {
-    const id = extractIdFromPath(pathname);
-    if (isNaN(id)) {
-      sendJson(res, 400, { error: 'Geçersiz ID' });
-      return;
-    }
-    const removed = removeKey(id);
-    sendJson(res, removed ? 200 : 404, removed ? { ok: true } : { error: 'Anahtar bulunamadı' });
-    return;
-  }
-
-  // PATCH /admin/api/keys/:id
-  if (sub.startsWith('/api/keys/') && req.method === 'PATCH') {
-    const id = extractIdFromPath(pathname);
-    if (isNaN(id)) {
-      sendJson(res, 400, { error: 'Geçersiz ID' });
-      return;
-    }
-    const body = await readJsonBody(req);
-    if (typeof body.isActive !== 'boolean') {
-      sendJson(res, 400, { error: 'isActive (boolean) alanı zorunlu' });
-      return;
-    }
-    const toggled = toggleKey(id, body.isActive);
-    sendJson(res, toggled ? 200 : 404, toggled ? { ok: true } : { error: 'Anahtar bulunamadı' });
-    return;
-  }
-
-  // GET /admin/api/tokens
-  if (sub === '/api/tokens' && req.method === 'GET') {
-    const tokens = listTokens().map(t => ({
-      ...t,
-      token: t.plaintext || t.token.slice(0, 12) + '...',
-      plaintext: undefined,
-    }));
-    sendJson(res, 200, tokens);
-    return;
-  }
-
-  // POST /admin/api/tokens
-  if (sub === '/api/tokens' && req.method === 'POST') {
-    try {
-      const body = await readJsonBody(req);
-      if (!body.token || typeof body.token !== 'string') {
-        sendJson(res, 400, { error: 'token alanı zorunlu' });
-        return;
-      }
-      const id = addToken(body.token.trim(), (body.label || '').trim());
-      sendJson(res, 201, { id });
-    } catch (err) {
-      if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-        sendJson(res, 409, { error: 'Bu erişim anahtarı zaten mevcut' });
-        return;
-      }
-      throw err;
-    }
-    return;
-  }
-
-  // DELETE /admin/api/tokens/:id
-  if (sub.startsWith('/api/tokens/') && req.method === 'DELETE') {
-    const id = extractIdFromPath(pathname);
-    if (isNaN(id)) {
-      sendJson(res, 400, { error: 'Geçersiz ID' });
-      return;
-    }
-    const activeCount = listTokens().filter(t => t.is_active && t.id !== id).length;
-    if (activeCount === 0 && !AUTH_TOKEN_ENV) {
-      sendJson(res, 400, { error: 'Son aktif erişim anahtarı silinemez' });
-      return;
-    }
-    const removed = removeToken(id);
-    sendJson(res, removed ? 200 : 404, removed ? { ok: true } : { error: 'Erişim anahtarı bulunamadı' });
-    return;
-  }
-
-  // PATCH /admin/api/tokens/:id
-  if (sub.startsWith('/api/tokens/') && req.method === 'PATCH') {
-    const id = extractIdFromPath(pathname);
-    if (isNaN(id)) {
-      sendJson(res, 400, { error: 'Geçersiz ID' });
-      return;
-    }
-    const body = await readJsonBody(req);
-    // Token and/or label update
-    if (typeof body.label === 'string' || typeof body.token === 'string') {
-      const updated = updateToken(id, {
-        label: typeof body.label === 'string' ? body.label.trim() : undefined,
-        token: typeof body.token === 'string' ? body.token.trim() : undefined,
-      });
-      sendJson(res, updated ? 200 : 404, updated ? { ok: true } : { error: 'Erişim anahtarı bulunamadı' });
-      return;
-    }
-    if (typeof body.isActive !== 'boolean') {
-      sendJson(res, 400, { error: 'isActive, label veya token alanı zorunlu' });
-      return;
-    }
-    if (!body.isActive) {
-      const activeCount = listTokens().filter(t => t.is_active && t.id !== id).length;
-      if (activeCount === 0 && !AUTH_TOKEN_ENV) {
-        sendJson(res, 400, { error: 'Son aktif erişim anahtarı devre dışı bırakılamaz' });
-        return;
-      }
-    }
-    const toggled = toggleToken(id, body.isActive);
-    sendJson(res, toggled ? 200 : 404, toggled ? { ok: true } : { error: 'Erişim anahtarı bulunamadı' });
-    return;
-  }
-
-  // GET /admin/api/benchmarks
-  if (sub === '/api/benchmarks' && req.method === 'GET') {
-    sendJson(res, 200, listBenchmarkModels());
-    return;
-  }
-
-  // POST /admin/api/benchmarks
-  if (sub === '/api/benchmarks' && req.method === 'POST') {
-    const body = await readJsonBody(req);
-    if (!body.model || typeof body.model !== 'string') {
-      sendJson(res, 400, { error: 'model alanı zorunlu' });
-      return;
-    }
-    addBenchmarkModel(body.model.trim());
-    sendJson(res, 201, { ok: true });
-    return;
-  }
-
-  // DELETE /admin/api/benchmarks/:id
-  if (sub.startsWith('/api/benchmarks/') && req.method === 'DELETE') {
-    const id = extractIdFromPath(pathname);
-    if (isNaN(id)) {
-      sendJson(res, 400, { error: 'Geçersiz ID' });
-      return;
-    }
-    const removed = removeBenchmarkModel(id);
-    sendJson(res, removed ? 200 : 404, removed ? { ok: true } : { error: 'Bulunamadı' });
-    return;
-  }
-
-  // PATCH /admin/api/benchmarks/:id
-  if (sub.startsWith('/api/benchmarks/') && req.method === 'PATCH') {
-    const id = extractIdFromPath(pathname);
-    if (isNaN(id)) {
-      sendJson(res, 400, { error: 'Geçersiz ID' });
-      return;
-    }
-    const body = await readJsonBody(req);
-    if (typeof body.isActive !== 'boolean') {
-      sendJson(res, 400, { error: 'isActive alanı zorunlu' });
-      return;
-    }
-    const toggled = toggleBenchmarkModel(id, body.isActive);
-    sendJson(res, toggled ? 200 : 404, toggled ? { ok: true } : { error: 'Bulunamadı' });
-    return;
-  }
-
-  sendJson(res, 404, { error: { type: 'not_found', message: '[Proxy] Not found' } });
+  await handleItem(req, res, sub);
 }
