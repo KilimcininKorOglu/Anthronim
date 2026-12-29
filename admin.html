@@ -140,7 +140,7 @@
         headers: { 'Content-Type': 'application/json', ...opts.headers },
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || '{{api_error}}');
+      if (!res.ok) throw new Error(data.error?.message || data.error || '{{api_error}}');
       return data;
     }
 
