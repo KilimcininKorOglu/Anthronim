@@ -773,6 +773,38 @@ async function handleMessages(req, res, authTokenId) {
   sendMessageResponse(res, await upstream.json(), body.model);
 }
 
+function toContentPart({ type, text, source }) {
+  if (type === 'text') return { type, text };
+  if (!source || !source.media_type || !source.data) {
+    throw Object.assign(new Error('[Proxy] Invalid image block: source.media_type and source.data are required'), { statusCode: 400 });
+  }
+  return { type: 'image_url', image_url: { url: `data:${source.media_type};base64,${source.data}` } };
+}
+
+function toToolCall(block) {
+  return {
+    id: block.id,
+    type: 'function',
+    function: { name: block.name, arguments: JSON.stringify(block.input) },
+  };
+}
+
+function toToolMessage(block) {
+  let content = '';
+  if (typeof block.content === 'string') {
+    content = block.content;
+  } else if (Array.isArray(block.content)) {
+    content = block.content.map(c => c.type === 'text' ? c.text : JSON.stringify(c)).join('\n');
+  }
+  return { role: 'tool', tool_call_id: block.tool_use_id, content };
+}
+
+// Text-only content is sent as one string, which every model accepts. Content
+// with an image must stay an array of typed parts.
+function joinTextParts(parts) {
+  return parts.every(p => p.type === 'text') ? parts.map(p => p.text).join('') : parts;
+}
+
 function convertMessage(msg) {
   const content = msg.content;
 
@@ -780,41 +812,9 @@ function convertMessage(msg) {
     return { role: msg.role, content };
   }
 
-  const textParts = [];
-  const toolCalls = [];
-  const toolResults = [];
-
-  for (const block of content) {
-    if (block.type === 'text') {
-      textParts.push(block.text);
-    } else if (block.type === 'tool_use') {
-      toolCalls.push({
-        id: block.id,
-        type: 'function',
-        function: {
-          name: block.name,
-          arguments: JSON.stringify(block.input),
-        },
-      });
-    } else if (block.type === 'tool_result') {
-      let resultContent = '';
-      if (typeof block.content === 'string') {
-        resultContent = block.content;
-      } else if (Array.isArray(block.content)) {
-        resultContent = block.content.map(c => c.type === 'text' ? c.text : JSON.stringify(c)).join('\n');
-      }
-      toolResults.push({
-        role: 'tool',
-        tool_call_id: block.tool_use_id,
-        content: resultContent,
-      });
-    } else if (block.type === 'image') {
-      if (!block.source || !block.source.media_type || !block.source.data) {
-        throw Object.assign(new Error('[Proxy] Invalid image block: source.media_type and source.data are required'), { statusCode: 400 });
-      }
-      textParts.push({ type: 'image_url', image_url: { url: `data:${block.source.media_type};base64,${block.source.data}` } });
-    }
-  }
+  const parts = content.filter(b => b.type === 'text' || b.type === 'image').map(toContentPart);
+  const toolCalls = content.filter(b => b.type === 'tool_use').map(toToolCall);
+  const toolResults = content.filter(b => b.type === 'tool_result').map(toToolMessage);
 
   if (toolResults.length > 0) {
     return toolResults;
@@ -823,16 +823,12 @@ function convertMessage(msg) {
   if (msg.role === 'assistant' && toolCalls.length > 0) {
     return {
       role: 'assistant',
-      content: textParts.join('') || null,
+      content: joinTextParts(parts) || null,
       tool_calls: toolCalls,
     };
   }
 
-  if (textParts.every(p => typeof p === 'string')) {
-    return { role: msg.role, content: textParts.join('') };
-  }
-
-  return { role: msg.role, content: textParts };
+  return { role: msg.role, content: joinTextParts(parts) };
 }
 
 // Waits until the response accepts more data. A closed response never drains,
