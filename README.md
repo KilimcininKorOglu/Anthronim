@@ -63,7 +63,7 @@ PORT=8787
 HOST=0.0.0.0
 ```
 
-`.env` yüklemesi `index.js` içine gömülüdür; harici bir paket gerekmez. Aynı değişkenleri doğrudan shell ortamına `export` ederek de kullanabilirsiniz.
+`.env` dosyasını `env.js` yükler; harici bir paket gerekmez. Aynı değişkenleri doğrudan shell ortamına `export` ederek de kullanabilirsiniz.
 
 ### 4. Sunucuyu başlatın
 
@@ -165,57 +165,57 @@ Oturum içinde model geçişi `/model opus`, `/model sonnet` veya `/model haiku`
 
 ## Yapılandırma Referansı
 
-| Ortam değişkeni            | Zorunlu | Varsayılan                            | Amaç                                                            |
-|----------------------------|---------|---------------------------------------|-----------------------------------------------------------------|
-| `NVIDIA_BASE_URL`          | Hayır   | `https://integrate.api.nvidia.com/v1` | NVIDIA NIM API temel URL'si                                     |
-| `NVIDIA_API_KEY`           | Koşullu | —                                     | NVIDIA NIM uç noktasına iletilir. DB'de anahtar varsa opsiyonel |
-| `AUTH_TOKEN`               | Hayır   | —                                     | Erişim anahtarı (yedek). DB'de token varsa opsiyonel            |
-| `PORT`                     | Hayır   | `8787`                                | HTTP sunucusunun dinleyeceği port                               |
-| `HOST`                     | Hayır   | `0.0.0.0`                             | HTTP sunucusunun bağlanacağı arayüz                             |
-| `ADMIN_USER`               | Hayır   | —                                     | Yönetim paneli kullanıcı adı (`ADMIN_PASS` ile birlikte)        |
-| `ADMIN_PASS`               | Hayır   | —                                     | Yönetim paneli şifresi (`ADMIN_USER` ile birlikte)              |
-| `ADMIN_PATH`               | Hayır   | `/admin`                              | Yönetim paneli URL yolu (tüm admin endpoint'leri bu yol altında) |
-| `DB_PATH`                  | Hayır   | `./anthronim.db`                      | SQLite dosya yolu (Docker'da `/app/data/anthronim.db`)          |
-| `MODEL_CACHE_TTL`          | Hayır   | `3600000` (1 sa)                      | NVIDIA model listesi önbellek süresi (ms)                       |
-| `TRUST_PROXY`              | Hayır   | `false`                               | Reverse proxy arkasındaysa `true` yapın (XFF güven)             |
-| `LOG_RETENTION_DAYS`       | Hayır   | `30`                                  | İstek loglarının saklanma süresi (gün)                          |
-| `MAX_AUTH_FAILURES`        | Hayır   | `5`                                   | Kilitleme öncesi başarısız deneme sınırı                        |
-| `LOCKOUT_MINUTES`          | Hayır   | `15`                                  | İlk kilitleme süresi (dakika). Üstel geri çekilme uygulanır    |
-| `ADMIN_MAX_BODY_MB`        | Hayır   | `1`                                   | Yönetim paneli istek gövdesi limiti (MB)                        |
-| `PROXY_MAX_BODY_MB`        | Hayır   | `10`                                  | Proxy istek gövdesi limiti (MB)                                 |
-| `TZ`                       | Hayır   | `Europe/Istanbul`                     | Saat dilimi (SQLite `localtime`, Docker `tzdata` gerektirir)    |
-| `LOCKOUT_CLEANUP_MINUTES`  | Hayır   | `5`                                   | Brute-force kayıtları temizleme aralığı (dakika)               |
-| `LOG_CLEANUP_HOURS`        | Hayır   | `6`                                   | Log temizleme aralığı (saat)                                    |
-| `BENCH_INTERVAL_MINUTES`   | Hayır   | `60`                                  | Benchmark çalışma aralığı (dakika)                              |
+| Ortam değişkeni           | Zorunlu | Varsayılan                            | Amaç                                                             |
+|---------------------------|---------|---------------------------------------|------------------------------------------------------------------|
+| `NVIDIA_BASE_URL`         | Hayır   | `https://integrate.api.nvidia.com/v1` | NVIDIA NIM API temel URL'si                                      |
+| `NVIDIA_API_KEY`          | Koşullu | —                                     | NVIDIA NIM uç noktasına iletilir. DB'de anahtar varsa opsiyonel  |
+| `AUTH_TOKEN`              | Hayır   | —                                     | Erişim anahtarı (yedek). DB'de token varsa opsiyonel             |
+| `PORT`                    | Hayır   | `8787`                                | HTTP sunucusunun dinleyeceği port                                |
+| `HOST`                    | Hayır   | `0.0.0.0`                             | HTTP sunucusunun bağlanacağı arayüz                              |
+| `ADMIN_USER`              | Hayır   | —                                     | Yönetim paneli kullanıcı adı (`ADMIN_PASS` ile birlikte)         |
+| `ADMIN_PASS`              | Hayır   | —                                     | Yönetim paneli şifresi (`ADMIN_USER` ile birlikte)               |
+| `ADMIN_PATH`              | Hayır   | `/admin`                              | Yönetim paneli URL yolu (tüm admin endpoint'leri bu yol altında) |
+| `DB_PATH`                 | Hayır   | `./anthronim.db`                      | SQLite dosya yolu (Docker'da `/app/data/anthronim.db`)           |
+| `MODEL_CACHE_TTL`         | Hayır   | `3600000` (1 sa)                      | NVIDIA model listesi önbellek süresi (ms)                        |
+| `TRUST_PROXY`             | Hayır   | `false`                               | Reverse proxy arkasındaysa `true` yapın (XFF güven)              |
+| `LOG_RETENTION_DAYS`      | Hayır   | `30`                                  | İstek loglarının saklanma süresi (gün)                           |
+| `MAX_AUTH_FAILURES`       | Hayır   | `5`                                   | Kilitleme öncesi başarısız deneme sınırı                         |
+| `LOCKOUT_MINUTES`         | Hayır   | `15`                                  | İlk kilitleme süresi (dakika). Üstel geri çekilme uygulanır      |
+| `ADMIN_MAX_BODY_MB`       | Hayır   | `1`                                   | Yönetim paneli istek gövdesi limiti (MB)                         |
+| `PROXY_MAX_BODY_MB`       | Hayır   | `10`                                  | Proxy istek gövdesi limiti (MB)                                  |
+| `TZ`                      | Hayır   | `Europe/Istanbul`                     | Saat dilimi (SQLite `localtime`, Docker `tzdata` gerektirir)     |
+| `LOCKOUT_CLEANUP_MINUTES` | Hayır   | `5`                                   | Brute-force kayıtları temizleme aralığı (dakika)                 |
+| `LOG_CLEANUP_HOURS`       | Hayır   | `6`                                   | Log temizleme aralığı (saat)                                     |
+| `BENCH_INTERVAL_MINUTES`  | Hayır   | `60`                                  | Benchmark çalışma aralığı (dakika)                               |
 
 ## Uç Noktalar
 
-| Yöntem  | Yol                     | Davranış                                                                    |
-|---------|-------------------------|-----------------------------------------------------------------------------|
-| GET     | `/`                     | Public landing sayfası (istatistikler, benchmark sonuçları, yapılandırma, model listesi) |
-| GET     | `/health`               | Canlılık kontrolü, `{ "status": "ok" }` döner                              |
-| GET     | `/v1/models`            | NVIDIA model kataloğu, Anthropic formatında (1 saat önbellekli)             |
-| GET     | `/v1/models/:id`        | Tek model detayı                                                            |
-| GET     | `/stats`                | Public istatistikler (toplam istek, bugün, aktif kullanıcı, saatlik, model) |
-| POST    | `/v1/messages`          | Anthropic Messages API. `stream: true` geldiğinde SSE ile akıtılır          |
-| OPTIONS | `*`                     | CORS ön kontrolü                                                            |
-| GET     | `/admin`                | Yönetim paneli arayüzü (oturum veya Basic Auth)                                         |
-| GET     | `/admin/logs`           | Upstream hata log görüntüleyici (oturum veya Basic Auth)                                |
-| GET     | `/admin/api/stats`      | Toplam istatistikler JSON                                                   |
-| GET     | `/admin/api/logs`       | Filtrelenebilir istek logları JSON                                          |
-| GET     | `/admin/api/keys`       | API anahtarı listesi (maskelenmiş)                                          |
-| POST    | `/admin/api/keys`       | Yeni API anahtarı ekle `{ "key": "...", "label": "..." }`                   |
-| PATCH   | `/admin/api/keys/:id`   | Anahtarı etkinleştir/devre dışı bırak `{ "isActive": true/false }`          |
-| DELETE  | `/admin/api/keys/:id`   | Anahtarı sil                                                                |
-| GET     | `/admin/api/tokens`     | Erişim anahtarı listesi (tam plaintext)                                     |
-| POST    | `/admin/api/tokens`     | Yeni erişim anahtarı ekle `{ "token": "...", "label": "..." }`              |
-| PATCH   | `/admin/api/tokens/:id` | Düzenle: `{ "isActive": bool }`, `{ "label": "..." }` veya `{ "token": "..." }` |
-| DELETE  | `/admin/api/tokens/:id` | Erişim anahtarını sil                                                       |
-| GET     | `/admin/api/models`     | NVIDIA model kataloğu (admin cache)                                         |
-| GET     | `/admin/api/benchmarks` | Benchmark model listesi                                                     |
-| POST    | `/admin/api/benchmarks` | Benchmark modeli ekle `{ "model": "..." }`                                  |
-| PATCH   | `/admin/api/benchmarks/:id` | Benchmark modelini etkinleştir/devre dışı bırak `{ "isActive": true/false }` |
-| DELETE  | `/admin/api/benchmarks/:id` | Benchmark modelini sil                                                    |
+| Yöntem  | Yol                         | Davranış                                                                                 |
+|---------|-----------------------------|------------------------------------------------------------------------------------------|
+| GET     | `/`                         | Public landing sayfası (istatistikler, benchmark sonuçları, yapılandırma, model listesi) |
+| GET     | `/health`                   | Canlılık kontrolü, `{ "status": "ok" }` döner                                            |
+| GET     | `/v1/models`                | NVIDIA model kataloğu, Anthropic formatında (1 saat önbellekli)                          |
+| GET     | `/v1/models/:id`            | Tek model detayı                                                                         |
+| GET     | `/stats`                    | Public istatistikler (toplam istek, bugün, aktif kullanıcı, saatlik, model)              |
+| POST    | `/v1/messages`              | Anthropic Messages API. `stream: true` geldiğinde SSE ile akıtılır                       |
+| OPTIONS | `*`                         | CORS ön kontrolü                                                                         |
+| GET     | `/admin`                    | Yönetim paneli arayüzü (oturum veya Basic Auth)                                          |
+| GET     | `/admin/logs`               | Upstream hata log görüntüleyici (oturum veya Basic Auth)                                 |
+| GET     | `/admin/api/stats`          | Toplam istatistikler JSON                                                                |
+| GET     | `/admin/api/logs`           | Filtrelenebilir istek logları JSON                                                       |
+| GET     | `/admin/api/keys`           | API anahtarı listesi (maskelenmiş)                                                       |
+| POST    | `/admin/api/keys`           | Yeni API anahtarı ekle `{ "key": "...", "label": "..." }`                                |
+| PATCH   | `/admin/api/keys/:id`       | Anahtarı etkinleştir/devre dışı bırak `{ "isActive": true/false }`                       |
+| DELETE  | `/admin/api/keys/:id`       | Anahtarı sil                                                                             |
+| GET     | `/admin/api/tokens`         | Erişim anahtarı listesi (tam plaintext)                                                  |
+| POST    | `/admin/api/tokens`         | Yeni erişim anahtarı ekle `{ "token": "...", "label": "..." }`                           |
+| PATCH   | `/admin/api/tokens/:id`     | Düzenle: `{ "isActive": bool }`, `{ "label": "..." }` veya `{ "token": "..." }`          |
+| DELETE  | `/admin/api/tokens/:id`     | Erişim anahtarını sil                                                                    |
+| GET     | `/admin/api/models`         | NVIDIA model kataloğu (admin cache)                                                      |
+| GET     | `/admin/api/benchmarks`     | Benchmark model listesi                                                                  |
+| POST    | `/admin/api/benchmarks`     | Benchmark modeli ekle `{ "model": "..." }`                                               |
+| PATCH   | `/admin/api/benchmarks/:id` | Benchmark modelini etkinleştir/devre dışı bırak `{ "isActive": true/false }`             |
+| DELETE  | `/admin/api/benchmarks/:id` | Benchmark modelini sil                                                                   |
 
 ## API Anahtarı Havuzu
 
