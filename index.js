@@ -607,6 +607,35 @@ async function readJsonBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
+function buildMessages(body, options) {
+  const messages = body.messages.flatMap(msg => convertMessage(msg, options));
+  if (!body.system) return messages;
+  if (typeof body.system !== 'string' && !Array.isArray(body.system)) {
+    throw Object.assign(new Error('[Proxy] Invalid field: system must be a string or an array of text blocks'), { statusCode: 400 });
+  }
+  const content = typeof body.system === 'string' ? body.system : body.system.map(b => b.text).join('\n');
+  return [{ role: 'system', content }, ...messages];
+}
+
+function postChat(key, payload) {
+  return fetch(`${API_BASE}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+// Sends the request. When the model takes no images, a screenshot that a tool
+// returned would fail every later turn of the session too, so the request is
+// repeated once with a note in its place. An image from the user still fails.
+async function sendChat(key, payload, body) {
+  const upstream = await postChat(key, payload);
+  if (upstream.status !== 400 || !hasToolImage(body.messages)) return upstream;
+  const detail = await upstream.clone().text();
+  if (!detail.toLowerCase().includes('not a multimodal model')) return upstream;
+  return postChat(key, { ...payload, messages: buildMessages(body, { dropToolImages: true }) });
+}
+
 async function handleMessages(req, res, authTokenId) {
   req.socket?.setTimeout(0);
   const body = await readJsonBody(req);
@@ -616,28 +645,9 @@ async function handleMessages(req, res, authTokenId) {
     return;
   }
 
-  const messages = [];
-  if (body.system) {
-    if (typeof body.system !== 'string' && !Array.isArray(body.system)) {
-      throw Object.assign(new Error('[Proxy] Invalid field: system must be a string or an array of text blocks'), { statusCode: 400 });
-    }
-    const systemContent = typeof body.system === 'string'
-      ? body.system
-      : body.system.map(b => b.text).join('\n');
-    messages.push({ role: 'system', content: systemContent });
-  }
-  for (const msg of body.messages) {
-    const converted = convertMessage(msg);
-    if (Array.isArray(converted)) {
-      messages.push(...converted);
-    } else {
-      messages.push(converted);
-    }
-  }
-
   const payload = {
     model: body.model,
-    messages,
+    messages: buildMessages(body),
     max_tokens: body.max_tokens,
     stream: !!body.stream,
   };
@@ -674,14 +684,7 @@ async function handleMessages(req, res, authTokenId) {
     return;
   }
 
-  const upstream = await fetch(`${API_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${keyEntry.key}`,
-    },
-    body: JSON.stringify(payload),
-  });
+  const upstream = await sendChat(keyEntry.key, payload, body);
 
   if (!upstream.ok) {
     const errorBody = await upstream.text().catch(() => '');
@@ -717,11 +720,7 @@ async function handleMessages(req, res, authTokenId) {
     if (upstream.status === 429) {
       const retryKey = getNextKey(NVIDIA_API_KEY);
       if (retryKey && retryKey.key !== keyEntry.key) {
-        const retry = await fetch(`${API_BASE}/chat/completions`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${retryKey.key}` },
-          body: JSON.stringify(payload),
-        });
+        const retry = await sendChat(retryKey.key, payload, body);
         if (retry.ok) {
           logRequest(retryKey.id, body.model, !!body.stream, retry.status, authTokenId);
           if (body.stream) { await handleStream(retry, body.model, res); return; }
@@ -766,12 +765,27 @@ function toToolCall(block) {
   };
 }
 
-function toToolMessage(block) {
+const TOOL_IMAGE_SENT = '[image: attached in the next user message]';
+const TOOL_IMAGE_DROPPED = '[image removed: this model does not support image input]';
+
+function toolImages(block) {
+  if (block.type !== 'tool_result' || !Array.isArray(block.content)) return [];
+  return block.content.filter(c => c.type === 'image' && c.source?.media_type && c.source.data);
+}
+
+function hasToolImage(messages) {
+  return messages.some(m => Array.isArray(m.content) && m.content.some(b => toolImages(b).length > 0));
+}
+
+// A tool message can hold text only, so an image leaves a note here.
+function toToolMessage(block, imageNote) {
   let content = '';
   if (typeof block.content === 'string') {
     content = block.content;
   } else if (Array.isArray(block.content)) {
-    content = block.content.map(c => c.type === 'text' ? c.text : JSON.stringify(c)).join('\n');
+    const images = toolImages(block);
+    const toText = c => images.includes(c) ? imageNote : JSON.stringify(c);
+    content = block.content.map(c => c.type === 'text' ? c.text : toText(c)).join('\n');
   }
   return { role: 'tool', tool_call_id: block.tool_use_id, content };
 }
@@ -782,7 +796,17 @@ function joinTextParts(parts) {
   return parts.every(p => p.type === 'text') ? parts.map(p => p.text).join('') : parts;
 }
 
-function convertMessage(msg) {
+// Tool messages must directly follow the assistant's tool calls, so images from
+// a tool, and text or images beside a tool_result, go after them as a separate
+// user message.
+function convertToolTurn(msg, toolResults, parts, dropToolImages) {
+  const toolMessages = toolResults.map(b => toToolMessage(b, dropToolImages ? TOOL_IMAGE_DROPPED : TOOL_IMAGE_SENT));
+  const images = dropToolImages ? [] : toolResults.flatMap(toolImages).map(toContentPart);
+  const rest = [...images, ...parts];
+  return rest.length > 0 ? [...toolMessages, { role: msg.role, content: joinTextParts(rest) }] : toolMessages;
+}
+
+function convertMessage(msg, { dropToolImages = false } = {}) {
   const content = msg.content;
 
   if (typeof content === 'string') {
@@ -791,13 +815,9 @@ function convertMessage(msg) {
 
   const parts = content.filter(b => b.type === 'text' || b.type === 'image').map(toContentPart);
   const toolCalls = content.filter(b => b.type === 'tool_use').map(toToolCall);
-  const toolResults = content.filter(b => b.type === 'tool_result').map(toToolMessage);
+  const toolResults = content.filter(b => b.type === 'tool_result');
 
-  // Tool messages must directly follow the assistant's tool calls, so text or
-  // images beside a tool_result go after them as a separate user message.
-  if (toolResults.length > 0) {
-    return parts.length > 0 ? [...toolResults, { role: msg.role, content: joinTextParts(parts) }] : toolResults;
-  }
+  if (toolResults.length > 0) return convertToolTurn(msg, toolResults, parts, dropToolImages);
 
   if (msg.role === 'assistant' && toolCalls.length > 0) {
     return {
