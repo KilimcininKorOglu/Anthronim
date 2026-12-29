@@ -131,11 +131,11 @@
         <section id="kurulum">
           <h2 class="section-title">{{config_header}}</h2>
           <p>{{config_single}}</p>
-          <pre><code>npx runcodingplan --add-custom --name "Anthronim" --url "<span data-base-url></span>" -a {{your_key}} -m minimaxai/minimax-m2.5</code></pre>
+          <pre><code>npx runcodingplan --add-custom --name "Anthronim" --url "<span data-base-url></span>" -a {{your_key}} -m minimaxai/minimax-m3.1-flash</code></pre>
           <p>{{config_start}}</p>
           <pre><code>npx runcodingplan -p anthronim</code></pre>
           <p>{{config_add_model}}</p>
-          <pre><code>npx runcodingplan -p anthronim --add-model minimaxai/minimax-m2.7</code></pre>
+          <pre><code>npx runcodingplan -p anthronim --add-model moonshotai/kimi-k3.1-pro</code></pre>
           <p>{{config_details}} <a href="https://github.com/ersinkoc/RunCodingPlan" target="_blank"
               rel="noopener">RunCodingPlan</a></p>
           <details class="disclosure">
@@ -145,9 +145,9 @@
   "env": {
     "ANTHROPIC_BASE_URL": "<span data-base-url></span>",
     "ANTHROPIC_API_KEY": "{{your_key}}",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "minimaxai/minimax-m2.7",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimaxai/minimax-m2.5",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "z-ai/glm5"
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "moonshotai/kimi-k3.1-pro",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimaxai/minimax-m3.1-flash",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "z-ai/glm-5.3-flash"
   }
 }</code></pre>
             <p>{{config_switch}} <code>/model opus</code>, <code>/model sonnet</code>, <code>/model haiku</code></p>
