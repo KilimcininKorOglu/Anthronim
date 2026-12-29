@@ -793,8 +793,10 @@ function convertMessage(msg) {
   const toolCalls = content.filter(b => b.type === 'tool_use').map(toToolCall);
   const toolResults = content.filter(b => b.type === 'tool_result').map(toToolMessage);
 
+  // Tool messages must directly follow the assistant's tool calls, so text or
+  // images beside a tool_result go after them as a separate user message.
   if (toolResults.length > 0) {
-    return toolResults;
+    return parts.length > 0 ? [...toolResults, { role: msg.role, content: joinTextParts(parts) }] : toolResults;
   }
 
   if (msg.role === 'assistant' && toolCalls.length > 0) {
