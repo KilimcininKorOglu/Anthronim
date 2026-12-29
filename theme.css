@@ -415,6 +415,8 @@ pre {
   .form-row .field, .form-row .btn { flex: 1 1 100%; }
 }
 
+/* The ticker stays still too, until the visitor starts it with its button. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *:not(.ticker-track), *::before, *::after { animation: none !important; transition: none !important; }
+  .ticker:not(.is-started) .ticker-track { animation: none; }
 }

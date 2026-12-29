@@ -201,7 +201,7 @@
         <a href="/set-lang/en" lang="en">English</a>
       </div>
       <p>{{credit}}</p>
-      <button type="button" class="btn btn-small ticker-switch" id="tickerSwitch" aria-pressed="false">{{ticker_stop}}</button>
+      <button type="button" class="btn btn-small ticker-switch" id="tickerSwitch">{{ticker_stop}}</button>
       <p class="mono">Anthronim v2.2.0</p>
     </footer>
   </div>
@@ -398,10 +398,14 @@
 
     // --- Page controls ---
 
-    byId('tickerSwitch').addEventListener('click', (e) => {
-      const stopped = byId('ticker').classList.toggle('is-stopped');
-      e.currentTarget.setAttribute('aria-pressed', String(stopped));
-    });
+    function setTicker(running) {
+      byId('ticker').classList.toggle('is-started', running);
+      byId('ticker').classList.toggle('is-stopped', !running);
+      byId('tickerSwitch').textContent = running ? '{{ticker_stop}}' : '{{ticker_start}}';
+    }
+
+    setTicker(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+    byId('tickerSwitch').addEventListener('click', () => setTicker(!byId('ticker').classList.contains('is-started')));
 
     const mobileMenu = document.querySelector('.menu-mobile');
     mobileMenu.addEventListener('click', (e) => {
