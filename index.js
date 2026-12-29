@@ -384,8 +384,14 @@ async function handleRegistration(req, res, pathname) {
   await (pathname === '/register' ? handleRegister(req, res, body) : handleVerify(res, body));
 }
 
+// Anything but a string counts as missing, so a hostile body gets a 400.
+function textField(body, name) {
+  const value = body?.[name];
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 async function handleRegister(req, res, body) {
-  const email = (body.email || '').trim().toLowerCase();
+  const email = textField(body, 'email').toLowerCase();
   if (!email || !EMAIL_REGEX.test(email)) {
     sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] A valid email address is required' } });
     return;
@@ -409,8 +415,8 @@ async function handleRegister(req, res, body) {
 }
 
 function handleVerify(res, body) {
-  const email = (body.email || '').trim().toLowerCase();
-  const code = (body.code || '').trim();
+  const email = textField(body, 'email').toLowerCase();
+  const code = textField(body, 'code');
   if (!email || !code) {
     sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] Email and verification code are required' } });
     return;
