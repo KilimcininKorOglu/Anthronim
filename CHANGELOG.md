@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.2.0] - 2026-12-29
+
+### Added
+- Redesign all pages as a web portal from about 2000, with one shared stylesheet and no third-party web font
+- Show admin errors on the page instead of in alert boxes
+- Keep log filters in the URL and keep open error details across the auto-refresh
+
+### Changed
+- Split the admin request handler into one function per route
+- Move the registration endpoints out of the main request handler
+- Delete stale CI artifacts and caches on a daily schedule
+- Correct the version, admin login and backup steps in README
+- Drop the old hosting platform from the backup note in README
+
+### Fixed
+- Point canonical, robots.txt and sitemap.xml at the live domain
+- Show registration errors in the language of the page, based on a stable `error.code`
+- Report the configured window in the registration limit message
+- Answer 400 when a registration field is not a string
+- Show the message of structured errors in the admin panel
+- Return 409 when a token edit repeats an existing token
+- Mount models.js in the dev compose service
+
 ## [2.1.1] - 2026-07-26
 
 ### Fixed
