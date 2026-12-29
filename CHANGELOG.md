@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.2.1] - 2026-12-30
+
+### Changed
+- Rewrite README against the current code, with registration, error codes and all settings
+- Correct the defaults in `.env.example` and add the missing settings
+
+### Fixed
+- Send images from tool results, such as screenshots, as images. A model without image input gets a short note instead, so the session continues
+- Keep user text and images sent beside a tool result
+- Send text beside an image as a typed content part
+- End a stream when the client leaves during backpressure, which leaked its handler and keepalive timer
+- Load `.env` before the modules that read it, so `ADMIN_USER`, `ADMIN_PASS` and `DB_PATH` work with `npm start`
+- Keep the container port and host fixed in Compose, so `PORT` in `.env` sets only the host port
+- Replace retired models in the setup examples and `llms.txt`
+- Let visitors with reduced motion start the scrolling text
+
 ## [2.2.0] - 2026-12-29
 
 ### Added
