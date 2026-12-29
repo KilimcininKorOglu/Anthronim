@@ -168,79 +168,7 @@ const server = http.createServer({ noDelay: true, keepAlive: true }, async (req,
     }
 
     if ((pathname === '/register' || pathname === '/verify') && req.method === 'POST') {
-      if (!BREVO_API_KEY || !BREVO_SENDER_EMAIL) {
-        sendJson(res, 404, { error: { type: 'not_found', message: '[Proxy] Registration system is not active' } });
-        return;
-      }
-      const ip = getClientIp(req);
-      const now = Date.now();
-      const ipRecord = regIpCounter.get(ip);
-      if (ipRecord && now < ipRecord.resetAt) {
-        if (ipRecord.count >= REG_MAX_PER_IP) {
-          sendJson(res, 429, { error: { type: 'rate_limit_error', message: `[Proxy] Too many requests from this IP. Limit: ${REG_MAX_PER_IP} per hour` } });
-          return;
-        }
-        ipRecord.count++;
-      } else {
-        if (regIpCounter.size >= REG_IP_MAP_MAX) regIpCounter.delete(regIpCounter.keys().next().value);
-        regIpCounter.set(ip, { count: 1, resetAt: now + REG_IP_WINDOW_MS });
-      }
-    }
-
-    if (pathname === '/register' && req.method === 'POST') {
-      const body = await readJsonBody(req);
-      const email = (body.email || '').trim().toLowerCase();
-      if (!email || !EMAIL_REGEX.test(email)) {
-        sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] A valid email address is required' } });
-        return;
-      }
-      if (hasRecentRegistration(email)) {
-        sendJson(res, 429, { error: { type: 'rate_limit_error', message: '[Proxy] A verification code has already been sent to this email. Please wait 5 minutes.' } });
-        return;
-      }
-      const code = generateVerificationCode();
-      const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19);
-      const regId = addRegistration(email, hashToken(code), expiresAt);
-      try {
-        await sendVerificationEmail(email, code, getLang(req));
-      } catch (err) {
-        deleteRegistration(regId);
-        console.error('Email send failed:', err.message);
-        sendJson(res, 500, { error: { type: 'api_error', message: '[Proxy] Failed to send verification email. Please try again or contact the administrator' } });
-        return;
-      }
-      sendJson(res, 200, { message: 'Verification code sent' });
-      return;
-    }
-
-    if (pathname === '/verify' && req.method === 'POST') {
-      const body = await readJsonBody(req);
-      const email = (body.email || '').trim().toLowerCase();
-      const code = (body.code || '').trim();
-      if (!email || !code) {
-        sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] Email and verification code are required' } });
-        return;
-      }
-      const reg = findRegistration(email);
-      if (!reg) {
-        sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] No active registration found. Please register again.' } });
-        return;
-      }
-      if (reg.attempts >= 3) {
-        sendJson(res, 429, { error: { type: 'rate_limit_error', message: '[Proxy] Attempt limit exceeded. Please wait 5 minutes and register again.' } });
-        return;
-      }
-      if (hashToken(code) !== reg.code) {
-        incrementRegistrationAttempts(reg.id);
-        sendJson(res, 400, { error: { type: 'invalid_request_error', message: `[Proxy] Invalid verification code. ${2 - reg.attempts} attempts remaining.` } });
-        return;
-      }
-      deactivateTokenByEmail(email);
-      const token = generateAuthToken();
-      addToken(token, email);
-      invalidateTokenCache();
-      deleteRegistration(reg.id);
-      sendJson(res, 200, { token, message: 'Access token created' });
+      await handleRegistration(req, res, pathname);
       return;
     }
 
@@ -425,6 +353,88 @@ function matchETag(header, etag) {
 function sendJson(res, status, data) {
   res.writeHead(status, JSON_HEADERS);
   res.end(JSON.stringify(data));
+}
+
+// --- Registration ---
+
+// Counts the request and returns false when the IP is over its limit.
+function allowRegistration(ip) {
+  const now = Date.now();
+  const record = regIpCounter.get(ip);
+  if (record && now < record.resetAt) {
+    if (record.count >= REG_MAX_PER_IP) return false;
+    record.count++;
+    return true;
+  }
+  if (regIpCounter.size >= REG_IP_MAP_MAX) regIpCounter.delete(regIpCounter.keys().next().value);
+  regIpCounter.set(ip, { count: 1, resetAt: now + REG_IP_WINDOW_MS });
+  return true;
+}
+
+async function handleRegistration(req, res, pathname) {
+  if (!BREVO_API_KEY || !BREVO_SENDER_EMAIL) {
+    sendJson(res, 404, { error: { type: 'not_found', message: '[Proxy] Registration system is not active' } });
+    return;
+  }
+  if (!allowRegistration(getClientIp(req))) {
+    sendJson(res, 429, { error: { type: 'rate_limit_error', message: `[Proxy] Too many requests from this IP. Limit: ${REG_MAX_PER_IP} per hour` } });
+    return;
+  }
+  const body = await readJsonBody(req);
+  await (pathname === '/register' ? handleRegister(req, res, body) : handleVerify(res, body));
+}
+
+async function handleRegister(req, res, body) {
+  const email = (body.email || '').trim().toLowerCase();
+  if (!email || !EMAIL_REGEX.test(email)) {
+    sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] A valid email address is required' } });
+    return;
+  }
+  if (hasRecentRegistration(email)) {
+    sendJson(res, 429, { error: { type: 'rate_limit_error', message: '[Proxy] A verification code has already been sent to this email. Please wait 5 minutes.' } });
+    return;
+  }
+  const code = generateVerificationCode();
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19);
+  const regId = addRegistration(email, hashToken(code), expiresAt);
+  try {
+    await sendVerificationEmail(email, code, getLang(req));
+  } catch (err) {
+    deleteRegistration(regId);
+    console.error('Email send failed:', err.message);
+    sendJson(res, 500, { error: { type: 'api_error', message: '[Proxy] Failed to send verification email. Please try again or contact the administrator' } });
+    return;
+  }
+  sendJson(res, 200, { message: 'Verification code sent' });
+}
+
+function handleVerify(res, body) {
+  const email = (body.email || '').trim().toLowerCase();
+  const code = (body.code || '').trim();
+  if (!email || !code) {
+    sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] Email and verification code are required' } });
+    return;
+  }
+  const reg = findRegistration(email);
+  if (!reg) {
+    sendJson(res, 400, { error: { type: 'invalid_request_error', message: '[Proxy] No active registration found. Please register again.' } });
+    return;
+  }
+  if (reg.attempts >= 3) {
+    sendJson(res, 429, { error: { type: 'rate_limit_error', message: '[Proxy] Attempt limit exceeded. Please wait 5 minutes and register again.' } });
+    return;
+  }
+  if (hashToken(code) !== reg.code) {
+    incrementRegistrationAttempts(reg.id);
+    sendJson(res, 400, { error: { type: 'invalid_request_error', message: `[Proxy] Invalid verification code. ${2 - reg.attempts} attempts remaining.` } });
+    return;
+  }
+  deactivateTokenByEmail(email);
+  const token = generateAuthToken();
+  addToken(token, email);
+  invalidateTokenCache();
+  deleteRegistration(reg.id);
+  sendJson(res, 200, { token, message: 'Access token created' });
 }
 
 // Validate the NVIDIA payload shape before mapping it to Anthropic format so a
