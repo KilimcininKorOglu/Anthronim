@@ -37,6 +37,7 @@ services:
       - ./db.js:/app/db.js
       - ./admin.js:/app/admin.js
       - ./lang.js:/app/lang.js
+      - ./theme.css:/app/theme.css
       - ./admin.html:/app/admin.html
       - ./index.html:/app/index.html
       - ./logs.html:/app/logs.html

@@ -1,294 +1,108 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{html_lang}}">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="{{logs_meta}}">
-  <meta name="theme-color" content="#000000">
-  <title>{{logs_title}}</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Ctext x='4' y='23' font-family='monospace' font-size='22' font-weight='700' fill='%2300ff41'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#D4D0C8">
+  <title>{{logs_title}} - Anthronim</title>
+  <link rel="icon" type="image/svg+xml" href="{{favicon}}">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
-
-    :root {
-      --bg: #000000;
-      --surface: #0a0a0a;
-      --border: #1a1a1a;
-      --green: #00ff41;
-      --green-dim: #00cc33;
-      --green-muted: #006b1d;
-      --green-faint: #002a0a;
-      --red: #ff2d2d;
-      --red-dim: #661212;
-      --yellow: #ffcc00;
-      --yellow-dim: #665200;
-      --text: #00ff41;
-      --text-dim: #00ff41;
-      --text-muted: #00ff41;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 24px;
-      max-width: 1400px;
-      margin: 0 auto;
-      font-size: 13px;
-    }
-
-    .header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 32px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header h1 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 2px;
-    }
-
-    .header-nav {
-      display: flex;
-      gap: 16px;
-    }
-
-    .header-nav a,
-    .header-nav form button {
-      color: var(--text-dim);
-      text-decoration: none;
-      font-size: 12px;
-      letter-spacing: 1px;
-    }
-    .header-nav form button {
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .header-nav a:hover {
-      color: var(--green);
-    }
-
-    .filters {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-
-    .filters select,
-    .filters input {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .filters select:focus,
-    .filters input:focus {
-      border-color: var(--green-muted);
-    }
-
-    .filters label {
-      font-size: 11px;
-      color: var(--text-dim);
-      letter-spacing: 1px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th {
-      text-align: left;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text-dim);
-      font-size: 10px;
-      letter-spacing: 1px;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 6px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    tr:hover td {
-      background: var(--surface);
-    }
-
-    .status-2xx {
-      color: var(--green);
-    }
-
-    .status-4xx {
-      color: var(--yellow);
-    }
-
-    .status-5xx {
-      color: var(--red);
-    }
-
-    .error-detail {
-      display: none;
-      padding: 8px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--text-dim);
-      white-space: pre-wrap;
-      word-break: break-all;
-      max-height: 300px;
-      overflow-y: auto;
-      margin-top: 4px;
-    }
-
-    .error-detail.open {
-      display: block;
-    }
-
-    .has-detail {
-      cursor: pointer;
-    }
-
-    .has-detail:hover {
-      text-decoration: underline;
-    }
-
-    .pagination {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 16px;
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    .pagination button {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 16px;
-      font-family: inherit;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .pagination button:hover {
-      border-color: var(--green-muted);
-    }
-
-    .pagination button:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .empty {
-      color: var(--text-muted);
-      padding: 24px;
-      text-align: center;
-    }
-
-    .footer {
-      margin-top: 32px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 11px;
-      text-align: center;
-    }
+{{theme_css}}
   </style>
 </head>
 
 <body>
+  <div class="portal">
 
-  <div class="header">
-    <h1>{{logs_heading}}</h1>
-    <div class="header-nav">
-      <a href="/">{{home}}</a>
-      <a href="/admin">{{panel}}</a>
-      <form method="POST" action="/admin/logout" style="display:inline;margin:0;"><button type="submit">{{logout}}</button></form>
-      <a href="/set-lang/tr">tr</a> · <a href="/set-lang/en">en</a>
-    </div>
+    <header class="site-header">
+      <p class="logo"><a href="/">Anthronim</a></p>
+      <p class="best-viewed">{{best_viewed}}</p>
+      <details class="menu-mobile">
+        <summary class="btn">{{menu}}</summary>
+        <ul>
+          <li><a href="/admin">{{panel}}</a></li>
+          <li><a href="/admin/logs" aria-current="page">{{logs}}</a></li>
+          <li><a href="/">{{home}}</a></li>
+          <li><form method="POST" action="/admin/logout"><button type="submit" class="btn-link">{{logout}}</button></form></li>
+        </ul>
+      </details>
+    </header>
+
+    <nav class="menu" aria-label="{{menu}}">
+      <ul>
+        <li><a href="/admin">{{panel}}</a></li>
+        <li><a href="/admin/logs" aria-current="page">{{logs}}</a></li>
+        <li><a href="/">{{home}}</a></li>
+        <li><form method="POST" action="/admin/logout"><button type="submit" class="btn-link">{{logout}}</button></form></li>
+      </ul>
+    </nav>
+
+    <main class="stack">
+      <h1 class="page-title">{{logs_title}}</h1>
+      <p class="notice" id="notice" role="alert" hidden></p>
+
+      <section class="card">
+        <div class="form-row">
+          <label class="field">{{status}}
+            <select id="filterStatus">
+              <option value="error">{{errors_only}}</option>
+              <option value="all">{{all}}</option>
+            </select>
+          </label>
+          <label class="field is-wide">{{model}}
+            <input type="text" class="input-mono" id="filterModel" placeholder="minimaxai/minimax-m2.5" autocomplete="off">
+          </label>
+          <label class="field">{{limit}}
+            <select id="filterLimit">
+              <option value="50">50</option>
+              <option value="100" selected>100</option>
+              <option value="200">200</option>
+            </select>
+          </label>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{date}}</th>
+              <th scope="col">{{model}}</th>
+              <th scope="col">{{status}}</th>
+              <th scope="col" class="is-low">{{api_key}}</th>
+              <th scope="col" class="is-low">{{access_key}}</th>
+              <th scope="col">{{detail}}</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody">
+            <tr>
+              <td colspan="6" class="empty">{{loading}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="pager">
+        <button type="button" class="btn" id="prevBtn" disabled>{{previous}}</button>
+        <span class="mono" id="pageInfo">-</span>
+        <button type="button" class="btn" id="nextBtn" disabled>{{next}}</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/set-lang/tr" lang="tr">Türkçe</a>
+        <a href="/set-lang/en" lang="en">English</a>
+      </div>
+      <p>{{auto_refresh}}</p>
+    </footer>
   </div>
-
-  <div class="filters">
-    <label>{{filter_status}}</label>
-    <select id="filterStatus">
-      <option value="error">{{errors_only}}</option>
-      <option value="all">{{all}}</option>
-    </select>
-    <label>Model</label>
-    <input type="text" id="filterModel" placeholder="{{model_placeholder_logs}}" style="width: 220px">
-    <label>Limit</label>
-    <select id="filterLimit">
-      <option value="50">50</option>
-      <option value="100" selected>100</option>
-      <option value="200">200</option>
-    </select>
-  </div>
-
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>{{date}}</th>
-          <th>Model</th>
-          <th>{{status}}</th>
-          <th>{{api_key}}</th>
-          <th>{{access_key}}</th>
-          <th>{{detail}}</th>
-        </tr>
-      </thead>
-      <tbody id="logsBody">
-        <tr>
-          <td colspan="6" class="empty">{{loading}}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="pagination">
-    <button id="prevBtn" disabled onclick="prevPage()">{{previous}}</button>
-    <span id="pageInfo">-</span>
-    <button id="nextBtn" disabled onclick="nextPage()">{{next}}</button>
-  </div>
-
-  <div class="footer">{{auto_refresh}}</div>
 
   <script>
+    const LOCALE = '{{locale}}';
+    const byId = id => document.getElementById(id);
+    const FILTERS = { status: byId('filterStatus'), model: byId('filterModel'), limit: byId('filterLimit') };
     let currentOffset = 0;
-    let currentTotal = 0;
 
     function escHtml(s) {
       const d = document.createElement('div');
@@ -297,94 +111,94 @@
     }
 
     function formatDate(dateStr) {
-      if (!dateStr) return '-';
-      const d = new Date(dateStr + 'Z');
-      return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return new Date(dateStr + 'Z').toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
-    function statusClass(code) {
-      if (code >= 500) return 'status-5xx';
-      if (code >= 400) return 'status-4xx';
-      return 'status-2xx';
-    }
+    const truncate = (s, len) => s.length > len ? s.slice(0, len) + '...' : s;
+    const pageSize = () => parseInt(FILTERS.limit.value, 10);
 
-    function toggleDetail(id) {
-      const el = document.getElementById('detail-' + id);
-      if (el) el.classList.toggle('open');
-    }
-
-    function truncate(s, len) {
-      if (!s) return '';
-      return s.length > len ? s.slice(0, len) + '...' : s;
-    }
-
-    async function loadLogs() {
-      const status = document.getElementById('filterStatus').value;
-      const model = document.getElementById('filterModel').value.trim();
-      const limit = parseInt(document.getElementById('filterLimit').value, 10);
-
-      const params = new URLSearchParams({ status, limit, offset: currentOffset });
-      if (model) params.set('model', model);
-
-      try {
-        const res = await fetch('/admin/api/logs?' + params.toString());
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || '{{api_error}}');
-
-        currentTotal = data.total;
-        const body = document.getElementById('logsBody');
-
-        if (!data.logs || data.logs.length === 0) {
-          body.innerHTML = '<tr><td colspan="6" class="empty">{{no_records}}</td></tr>';
-        } else {
-          body.innerHTML = data.logs.map(l => {
-            const hasDetail = l.error_detail && l.error_detail.length > 0;
-            const detailPreview = hasDetail
-              ? `<span class="has-detail" onclick="toggleDetail(${l.id})">${escHtml(truncate(l.error_detail, 60))}</span><div class="error-detail" id="detail-${l.id}">${escHtml(l.error_detail)}</div>`
-              : '-';
-            return `<tr>
-              <td>${formatDate(l.created_at)}</td>
-              <td>${escHtml(l.model || '-')}</td>
-              <td class="${statusClass(l.status_code)}">${l.status_code}</td>
-              <td>${escHtml(l.key_label || '-')}</td>
-              <td>${escHtml(l.token_label || '-')}</td>
-              <td>${detailPreview}</td>
-            </tr>`;
-          }).join('');
-        }
-
-        document.getElementById('prevBtn').disabled = currentOffset === 0;
-        document.getElementById('nextBtn').disabled = currentOffset + limit >= currentTotal;
-        const page = Math.floor(currentOffset / limit) + 1;
-        const totalPages = Math.ceil(currentTotal / limit) || 1;
-        document.getElementById('pageInfo').textContent = `${page} / ${totalPages} (${currentTotal} {{records_suffix}})`;
-      } catch (err) {
-        alert('{{api_error}}');
+    // The filters live in the URL, so a view can be shared and survives a reload.
+    function restoreFilters() {
+      const params = new URLSearchParams(location.search);
+      for (const [name, el] of Object.entries(FILTERS)) {
+        const value = params.get(name);
+        const allowed = !el.options || [...el.options].some(o => o.value === value);
+        if (value && allowed) el.value = value;
       }
     }
 
-    function prevPage() {
-      const limit = parseInt(document.getElementById('filterLimit').value, 10);
-      currentOffset = Math.max(0, currentOffset - limit);
+    function filterParams() {
+      const params = new URLSearchParams({ status: FILTERS.status.value, limit: FILTERS.limit.value });
+      const model = FILTERS.model.value.trim();
+      if (model) params.set('model', model);
+      return params;
+    }
+
+    function detailCell(log, open) {
+      if (!log.error_detail) return '-';
+      return `<details class="log-detail" data-id="${log.id}" ${open ? 'open' : ''}><summary>${escHtml(truncate(log.error_detail, 60))}</summary><pre>${escHtml(log.error_detail)}</pre></details>`;
+    }
+
+    function renderLogs(logs) {
+      if (logs.length === 0) {
+        byId('logsBody').innerHTML = '<tr><td colspan="6" class="empty">{{no_records}}</td></tr>';
+        return;
+      }
+      // Keep the details the reader opened across the automatic refresh.
+      const openIds = new Set([...document.querySelectorAll('.log-detail[open]')].map(d => Number(d.dataset.id)));
+      byId('logsBody').innerHTML = logs.map(l => `<tr>
+        <td class="mono date">${formatDate(l.created_at)}</td>
+        <td class="mono">${escHtml(l.model || '-')}</td>
+        <td class="mono ${l.status_code >= 400 ? 'is-error' : ''}"><b>${l.status_code}</b></td>
+        <td class="is-low">${escHtml(l.key_label || '-')}</td>
+        <td class="is-low">${escHtml(l.token_label || '-')}</td>
+        <td>${detailCell(l, openIds.has(l.id))}</td>
+      </tr>`).join('');
+    }
+
+    function renderPager(total) {
+      const limit = pageSize();
+      byId('prevBtn').disabled = currentOffset === 0;
+      byId('nextBtn').disabled = currentOffset + limit >= total;
+      const page = Math.floor(currentOffset / limit) + 1;
+      const pages = Math.ceil(total / limit) || 1;
+      byId('pageInfo').textContent = `${page} / ${pages} (${total.toLocaleString(LOCALE)} {{records_suffix}})`;
+    }
+
+    function showNotice(text) {
+      byId('notice').textContent = text;
+      byId('notice').hidden = !text;
+    }
+
+    async function loadLogs() {
+      const params = filterParams();
+      history.replaceState(null, '', '?' + params);
+      params.set('offset', currentOffset);
+      try {
+        const res = await fetch('/admin/api/logs?' + params);
+        if (!res.ok) throw new Error(res.status);
+        const data = await res.json();
+        renderLogs(data.logs);
+        renderPager(data.total);
+        showNotice('');
+      } catch {
+        showNotice('{{logs_load_fail}}');
+      }
+    }
+
+    function goTo(offset) {
+      currentOffset = Math.max(0, offset);
       loadLogs();
     }
 
-    function nextPage() {
-      const limit = parseInt(document.getElementById('filterLimit').value, 10);
-      currentOffset += limit;
-      loadLogs();
-    }
+    byId('prevBtn').addEventListener('click', () => goTo(currentOffset - pageSize()));
+    byId('nextBtn').addEventListener('click', () => goTo(currentOffset + pageSize()));
+    for (const el of Object.values(FILTERS)) el.addEventListener('change', () => goTo(0));
 
-    document.getElementById('filterStatus').addEventListener('change', () => { currentOffset = 0; loadLogs(); });
-    document.getElementById('filterLimit').addEventListener('change', () => { currentOffset = 0; loadLogs(); });
-    document.getElementById('filterModel').addEventListener('keyup', (e) => {
-      if (e.key === 'Enter') { currentOffset = 0; loadLogs(); }
-    });
-
+    restoreFilters();
     loadLogs();
     setInterval(loadLogs, 30000);
   </script>
-
 </body>
 
 </html>

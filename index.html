@@ -1,308 +1,31 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{html_lang}}">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anthronim</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Ctext x='4' y='23' font-family='monospace' font-size='22' font-weight='700' fill='%2300ff41'%3E%3E_%3C/text%3E%3C/svg%3E">
-  <meta name="description"
-    content="{{meta_desc}}">
+  <link rel="icon" type="image/svg+xml" href="{{favicon}}">
+  <meta name="description" content="{{meta_desc}}">
   <meta name="author" content="KilimcininKorOglu">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#D4D0C8">
   <link rel="canonical" href="https://nvidia.srv.hermestech.uk">
 
   <!-- Open Graph (Facebook, LinkedIn) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Anthronim">
-  <meta property="og:description"
-    content="{{meta_desc}}">
+  <meta property="og:description" content="{{meta_desc}}">
   <meta property="og:url" content="https://nvidia.srv.hermestech.uk">
   <meta property="og:site_name" content="Anthronim">
-  <meta property="og:locale" content="tr_TR">
+  <meta property="og:locale" content="{{og_locale}}">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Anthronim">
-  <meta name="twitter:description"
-    content="{{meta_desc}}">
+  <meta name="twitter:description" content="{{meta_desc}}">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
-
-    :root {
-      --bg: #000000;
-      --surface: #0a0a0a;
-      --border: #1a1a1a;
-      --green: #00ff41;
-      --green-dim: #00ff41;
-      --green-muted: #006b1d;
-      --green-faint: #002a0a;
-      --text: #00ff41;
-      --text-dim: #00ff41;
-      --text-muted: #00ff41;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 24px;
-      max-width: 960px;
-      margin: 0 auto;
-      font-size: 13px;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 48px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header h1 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      margin-bottom: 8px;
-    }
-
-    .header p {
-      font-size: 12px;
-    }
-
-    .section {
-      margin-bottom: 40px;
-    }
-
-    .section-header {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--text-dim);
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .access-box {
-      border: 1px solid var(--green-muted);
-      background: var(--green-faint);
-      padding: 24px;
-      margin-bottom: 40px;
-    }
-
-    .access-box p {
-      margin-bottom: 12px;
-      font-size: 12px;
-    }
-
-    .access-box a {
-      color: var(--green);
-      text-decoration: none;
-      border-bottom: 1px solid var(--green-muted);
-      font-weight: 700;
-    }
-
-    .reg-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .reg-form input {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      font-family: inherit;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .reg-form input:focus {
-      border-color: var(--green-muted);
-    }
-
-    .reg-form input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .reg-form button {
-      background: var(--green-faint);
-      border: 1px solid var(--green-muted);
-      color: var(--green);
-      padding: 8px 16px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .reg-form button:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-
-    .reg-msg {
-      font-size: 11px;
-      margin-top: 8px;
-    }
-
-    .reg-msg.error {
-      color: #ff4444;
-    }
-
-    .reg-msg.success {
-      color: var(--green);
-    }
-
-    .token-display {
-      background: var(--bg);
-      border: 1px solid var(--green-muted);
-      padding: 12px;
-      margin-top: 12px;
-      font-size: 11px;
-      word-break: break-all;
-      color: var(--green);
-      cursor: pointer;
-    }
-
-    .table-wrap {
-      border: 1px solid var(--border);
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th,
-    td {
-      padding: 8px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      background: var(--surface);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .empty {
-      color: var(--text-muted);
-      padding: 24px 0;
-      text-align: center;
-      font-size: 11px;
-    }
-
-    .footer {
-      font-size: 10px;
-      text-align: center;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    a {
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    pre {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 16px;
-      overflow-x: auto;
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    code {
-      color: var(--green-dim);
-    }
-
-    .config-note {
-      font-size: 11px;
-      margin-top: 12px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      border: 1px solid var(--border);
-      padding: 16px;
-      text-align: center;
-    }
-
-    .stat-card .value {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--green);
-    }
-
-    .stat-card .label {
-      font-size: 10px;
-      letter-spacing: 1px;
-      margin-top: 4px;
-    }
-
-    .chart-bar {
-      display: flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 60px;
-      margin-top: 8px;
-    }
-
-    .chart-bar .bar {
-      flex: 1;
-      background: var(--green);
-      min-height: 1px;
-    }
-
-    .chart-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      margin-top: 4px;
-    }
-
-    .model-count {
-      font-size: 11px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 600px) {
-
-      th,
-      td {
-        padding: 6px 8px;
-      }
-    }
+{{theme_css}}
   </style>
   <script type="application/ld+json">
   {
@@ -330,123 +53,162 @@
 </head>
 
 <body>
+  <div class="portal">
 
-  <div class="header">
-    <div><h1>Anthronim</h1><p>{{subtitle}}</p></div>
-    <div style="font-size:11px"><a href="/set-lang/tr">tr</a> · <a href="/set-lang/en">en</a></div>
-  </div>
+    <header class="site-header">
+      <div>
+        <h1 class="logo">Anthronim</h1>
+        <p class="slogan"><span class="new-label">{{new_label}}</span> {{subtitle}}</p>
+      </div>
+      <p class="best-viewed">{{best_viewed}}</p>
+      <details class="menu-mobile">
+        <summary class="btn">{{menu}}</summary>
+        <ul>
+          <li><a href="#kurulum">{{config_header}}</a></li>
+          <li><a href="#sureler">{{benchmark_header}}</a></li>
+          <li><a href="#modeller">{{models_header}}</a></li>
+          <li><a href="#istatistikler">{{stats_header}}</a></li>
+        </ul>
+      </details>
+    </header>
 
-  <div class="access-box">
-    <p>{{access_required}}</p>
-    <!-- REGISTRATION_START -->
-    <div id="regStep1">
-      <p>{{register_prompt}}</p>
-      <div class="reg-form">
-        <input type="email" id="regEmail" placeholder="{{email_placeholder}}" autocomplete="email">
-        <button id="regBtn" onclick="handleRegister()">{{signup}}</button>
+    <div class="ticker" id="ticker">
+      <div class="ticker-track">
+        <ul>
+          <li>{{tick_modem}}</li>
+          <li>{{tick_model}}</li>
+          <li>{{tick_bookmark}}</li>
+          <li>{{tick_phone}}</li>
+        </ul>
+        <ul aria-hidden="true">
+          <li>{{tick_modem}}</li>
+          <li>{{tick_model}}</li>
+          <li>{{tick_bookmark}}</li>
+          <li>{{tick_phone}}</li>
+        </ul>
       </div>
     </div>
-    <div id="regStep2" style="display:none">
-      <p>{{code_sent}}</p>
-      <div class="reg-form">
-        <input type="text" id="regCode" placeholder="{{code_placeholder}}" maxlength="6" inputmode="numeric"
-          autocomplete="one-time-code">
-        <button id="verifyBtn" onclick="handleVerify()">{{verify}}</button>
-      </div>
-    </div>
-    <div id="regStep3" style="display:none">
-      <p>{{token_created}}</p>
-      <div class="token-display" id="tokenDisplay" onclick="copyToken()"></div>
-      <div class="reg-msg success" id="copyMsg" style="display:none">{{copied}}</div>
-    </div>
-    <div class="reg-msg" id="regMsg"></div>
-    <!-- REGISTRATION_END -->
-  </div>
 
-  <div class="section">
-    <div class="section-header">{{stats_header}}</div>
-    <div id="statsContainer">
-      <div class="empty">{{loading}}</div>
-    </div>
-  </div>
+    <nav class="menu" aria-label="{{menu}}">
+      <ul>
+        <li><a href="#kurulum">{{config_header}}</a></li>
+        <li><a href="#sureler">{{benchmark_header}}</a></li>
+        <li><a href="#modeller">{{models_header}}</a></li>
+        <li><a href="#istatistikler">{{stats_header}}</a></li>
+      </ul>
+    </nav>
 
-  <div class="section">
-    <div class="section-header">{{benchmark_header}}</div>
-    <div id="benchmarkResults">
-      <div class="empty">{{loading}}</div>
-    </div>
-  </div>
+    <div class="columns">
+      <main class="col-main">
 
-  <div class="section">
-    <div class="section-header">{{config_header}}</div>
-    <p class="config-note" style="margin-bottom:12px">{{config_single}}</p>
-    <pre><code>npx runcodingplan --add-custom --name "Anthronim" --url "<span id="baseUrlRcp"></span>" -a {{your_key}} -m minimaxai/minimax-m2.5</code></pre>
-    <p class="config-note" style="margin-top:8px">{{config_start}}</p>
-    <pre><code>npx runcodingplan -p anthronim</code></pre>
-    <p class="config-note" style="margin-top:8px">{{config_add_model}}</p>
-    <pre><code>npx runcodingplan -p anthronim --add-model minimaxai/minimax-m2.7</code></pre>
-    <p class="config-note" style="margin-top:4px">Detaylar: <a href="https://github.com/ersinkoc/RunCodingPlan"
-        target="_blank" rel="noopener">github.com/ersinkoc/RunCodingPlan</a></p>
-    <p class="config-note" style="margin-top:16px;margin-bottom:12px">{{config_alt}}
-      <code>~/.claude/settings.json</code>{{config_edit}}
-    </p>
-    <pre><code>{
+        <section class="action-box" aria-labelledby="accessTitle">
+          <h2 id="accessTitle">{{access_title}}</h2>
+          <!-- REGISTRATION_START -->
+          <form id="regStep1">
+            <label for="regEmail">{{email_label}}</label>
+            <div class="action-row">
+              <input type="email" id="regEmail" placeholder="{{email_placeholder}}" autocomplete="email" required>
+              <button type="submit" class="btn" id="regBtn">{{signup}}</button>
+            </div>
+          </form>
+          <form id="regStep2" hidden>
+            <label for="regCode">{{code_sent}}</label>
+            <div class="action-row">
+              <input type="text" class="input-mono" id="regCode" maxlength="6" inputmode="numeric"
+                autocomplete="one-time-code" required>
+              <button type="submit" class="btn" id="verifyBtn">{{verify}}</button>
+            </div>
+          </form>
+          <div id="regStep3" role="status" hidden>
+            <p>{{token_created}}</p>
+            <pre id="tokenDisplay"></pre>
+            <button type="button" class="btn" id="copyBtn">{{copy}}</button>
+          </div>
+          <p class="error-text" id="regMsg" role="alert"></p>
+          <!-- REGISTRATION_END -->
+        </section>
+
+        <section id="kurulum">
+          <h2 class="section-title">{{config_header}}</h2>
+          <p>{{config_single}}</p>
+          <pre><code>npx runcodingplan --add-custom --name "Anthronim" --url "<span data-base-url></span>" -a {{your_key}} -m minimaxai/minimax-m2.5</code></pre>
+          <p>{{config_start}}</p>
+          <pre><code>npx runcodingplan -p anthronim</code></pre>
+          <p>{{config_add_model}}</p>
+          <pre><code>npx runcodingplan -p anthronim --add-model minimaxai/minimax-m2.7</code></pre>
+          <p>{{config_details}} <a href="https://github.com/ersinkoc/RunCodingPlan" target="_blank"
+              rel="noopener">RunCodingPlan</a></p>
+          <details class="disclosure">
+            <summary>{{config_manual}}</summary>
+            <p>{{config_manual_hint}}</p>
+            <pre><code>{
   "env": {
-    "ANTHROPIC_BASE_URL": "<span id="baseUrl"></span>",
+    "ANTHROPIC_BASE_URL": "<span data-base-url></span>",
     "ANTHROPIC_API_KEY": "{{your_key}}",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "minimaxai/minimax-m2.7",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "minimaxai/minimax-m2.5",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "z-ai/glm5"
   }
 }</code></pre>
-    <p class="config-note">{{config_switch}} <code>/model opus</code>, <code>/model sonnet</code>,
-      <code>/model haiku</code>
-    </p>
-  </div>
+            <p>{{config_switch}} <code>/model opus</code>, <code>/model sonnet</code>, <code>/model haiku</code></p>
+          </details>
+        </section>
 
-  <div class="section">
-    <div class="section-header">{{models_header}}</div>
-    <div class="model-count" id="modelCount"></div>
-    <div id="modelList">
-      <div class="empty">{{loading}}</div>
+        <section id="sureler">
+          <h2 class="section-title">{{benchmark_header}}</h2>
+          <div id="benchmarkResults">
+            <p class="empty">{{loading}}</p>
+          </div>
+        </section>
+
+        <section id="modeller">
+          <h2 class="section-title">{{models_header}} <span class="mono" id="modelCount"></span></h2>
+          <div id="modelList">
+            <p class="empty">{{loading}}</p>
+          </div>
+        </section>
+      </main>
+
+      <aside class="col-side col-left" id="istatistikler" aria-label="{{stats_header}}">
+        <section class="card">
+          <h2 class="card-head">{{stats_header}}</h2>
+          <div class="card-body" id="statsContainer">
+            <p class="empty">{{loading}}</p>
+          </div>
+        </section>
+        <section class="card" id="hourlyCard" hidden>
+          <h2 class="card-head">{{hourly_chart}}</h2>
+          <div class="card-body" id="hourlyChart"></div>
+        </section>
+      </aside>
+
+      <aside class="col-side col-right" aria-label="{{most_used}}">
+        <section class="card" id="topModelsCard" hidden>
+          <h2 class="card-head is-blue">{{most_used}}</h2>
+          <div class="card-body bar-list" id="topModels"></div>
+        </section>
+        <section class="promo">
+          <h2>{{promo_title}}</h2>
+          <p>{{promo_text}}</p>
+          <a class="btn btn-white" href="https://github.com/kilimcininkoroglu/anthronim">{{promo_button}}</a>
+        </section>
+      </aside>
     </div>
-  </div>
 
-  <div class="footer">Anthronim &mdash; <a href="https://github.com/kilimcininkoroglu/anthronim">GitHub</a> v2.1.1</div>
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/set-lang/tr" lang="tr">Türkçe</a>
+        <a href="/set-lang/en" lang="en">English</a>
+      </div>
+      <p>{{credit}}</p>
+      <button type="button" class="btn btn-small ticker-switch" id="tickerSwitch" aria-pressed="false">{{ticker_stop}}</button>
+      <p class="mono">Anthronim v2.1.1</p>
+    </footer>
+  </div>
 
   <script>
-    async function loadModels() {
-      try {
-        const res = await fetch('/v1/models');
-        if (!res.ok) throw new Error(res.status);
-        const data = await res.json();
-        const models = data.data || [];
-        const container = document.getElementById('modelList');
-        const countEl = document.getElementById('modelCount');
-
-        if (models.length === 0) {
-          container.innerHTML = '<div class="empty">{{no_models}}</div>';
-          return;
-        }
-
-        countEl.textContent = models.length + ' {{models_count_suffix}}';
-
-        const grouped = {};
-        for (const m of models) {
-          const owner = m.id.includes('/') ? m.id.split('/')[0] : 'bilinmeyen';
-          if (!grouped[owner]) grouped[owner] = [];
-          grouped[owner].push(m.id);
-        }
-        const owners = Object.keys(grouped).sort();
-        container.innerHTML = '<div class="table-wrap"><table><thead><tr><th>{{provider}}</th><th>{{model}}</th></tr></thead><tbody>' +
-          owners.flatMap(owner => grouped[owner].map((id, i) =>
-            `<tr><td>${i === 0 ? escHtml(owner) + ' (' + grouped[owner].length + ')' : ''}</td><td>${escHtml(id)}</td></tr>`
-          )).join('') +
-          '</tbody></table></div>';
-      } catch (err) {
-        document.getElementById('modelList').innerHTML = '<div class="empty">{{models_load_fail}}</div>';
-      }
-    }
+    const LOCALE = '{{locale}}';
+    const byId = id => document.getElementById(id);
 
     function escHtml(s) {
       const d = document.createElement('div');
@@ -454,151 +216,183 @@
       return d.innerHTML;
     }
 
-    function formatNum(n) {
-      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
-      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
-      return String(n);
+    const formatNum = n => n.toLocaleString(LOCALE);
+
+    function formatSeconds(n) {
+      if (n == null) return '-';
+      return n.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    }
+
+    function setEmpty(id, text) {
+      byId(id).innerHTML = `<p class="empty">${text}</p>`;
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    }
+
+    // --- Models ---
+
+    function groupByOwner(models) {
+      const grouped = {};
+      for (const { id } of models) {
+        const owner = id.includes('/') ? id.split('/')[0] : '{{unknown}}';
+        (grouped[owner] ??= []).push(id);
+      }
+      return Object.entries(grouped).sort(([a], [b]) => a.localeCompare(b));
+    }
+
+    async function loadModels() {
+      try {
+        const { data = [] } = await fetchJson('/v1/models');
+        if (data.length === 0) return setEmpty('modelList', '{{no_models}}');
+        byId('modelCount').textContent = `(${formatNum(data.length)})`;
+        byId('modelList').innerHTML = '<div class="provider-list">' + groupByOwner(data).map(([owner, ids]) =>
+          `<details><summary>${escHtml(owner)} (${ids.length})</summary><ul>${ids.map(id => `<li>${escHtml(id)}</li>`).join('')}</ul></details>`
+        ).join('') + '</div>';
+      } catch {
+        setEmpty('modelList', '{{models_load_fail}}');
+      }
+    }
+
+    // --- Statistics ---
+
+    function renderSummary(s) {
+      byId('statsContainer').innerHTML = `
+        <p class="counter-label">{{total_requests}}</p>
+        <div class="counter"><span aria-hidden="true">${String(s.totalRequests).padStart(7, '0')}</span><span class="sr-only">${formatNum(s.totalRequests)}</span></div>
+        <ul class="stat-list">
+          <li>{{today}}: <b>${formatNum(s.todayRequests)}</b></li>
+          <li>{{active_users}}: <b>${formatNum(s.activeUsers)}</b></li>
+        </ul>`;
+    }
+
+    function renderHourly(hourly) {
+      if (hourly.length === 0) return;
+      const max = Math.max(...hourly.map(h => h.count), 1);
+      const hours = hourly.map(h => ({ hour: h.hour.slice(11, 16), count: h.count }));
+      const cols = hours.map(h =>
+        `<div class="chart-col" title="${h.hour}: ${h.count}"><div class="chart-bar" style="height:${(h.count / max) * 100}%"></div></div>`);
+      byId('hourlyChart').innerHTML = `
+        <div class="chart" role="img" aria-label="${hours.map(h => `${h.hour}: ${h.count}`).join(', ')}">${cols.join('')}</div>
+        <div class="chart-axis" aria-hidden="true"><span>${hours[0].hour}</span><span>${hours.length > 1 ? hours.at(-1).hour : ''}</span></div>`;
+      byId('hourlyCard').hidden = false;
+    }
+
+    function renderTopModels(models) {
+      if (models.length === 0) return;
+      const max = models[0].count;
+      byId('topModels').innerHTML = models.map(m => `
+        <div class="bar-row"><span>${escHtml(m.model || '-')}</span><em>${formatNum(m.count)}</em>
+          <div class="bar-track"><div class="bar-fill" style="width:${(m.count / max) * 100}%"></div></div>
+        </div>`).join('');
+      byId('topModelsCard').hidden = false;
+    }
+
+    function renderBenchmarks(benchmarks) {
+      if (benchmarks.length === 0) return setEmpty('benchmarkResults', '{{no_bench}}');
+      const cell = n => `<td class="num">${formatSeconds(n)}</td>`;
+      byId('benchmarkResults').innerHTML = `
+        <div class="card"><table>
+          <thead>
+            <tr><th rowspan="2" scope="col">{{model}}</th><th colspan="2" scope="colgroup" class="num">{{bench_short}}</th><th colspan="2" scope="colgroup" class="num">{{bench_long}}</th></tr>
+            <tr><th scope="col" class="num">{{bench_first}}</th><th scope="col" class="num">{{bench_full}}</th><th scope="col" class="num">{{bench_first}}</th><th scope="col" class="num">{{bench_full}}</th></tr>
+          </thead>
+          <tbody>${benchmarks.map(b => `<tr><td>${escHtml(b.model)}</td>${cell(b.short_ttfb)}${cell(b.short_total)}${cell(b.long_ttfb)}${cell(b.long_total)}</tr>`).join('')}</tbody>
+        </table></div>
+        <details class="disclosure"><summary>{{bench_method}}</summary><p>{{bench_method_desc}}</p></details>`;
     }
 
     async function loadStats() {
       try {
-        const res = await fetch('/stats');
-        if (!res.ok) throw new Error(res.status);
-        const s = await res.json();
-        const container = document.getElementById('statsContainer');
-
-        const max = Math.max(...s.hourly.map(h => h.count), 1);
-        const bars = s.hourly.map(h =>
-          `<div class="bar" style="height:${Math.max((h.count / max) * 100, 2)}%" title="${h.hour.slice(11, 16)}: ${h.count}"></div>`
-        ).join('');
-
-        const firstHour = s.hourly.length > 0 ? s.hourly[0].hour.slice(11, 16) : '';
-        const lastHour = s.hourly.length > 0 ? s.hourly[s.hourly.length - 1].hour.slice(11, 16) : '';
-
-        const topModels = (s.modelStats || []).slice(0, 5).map(m =>
-          `<tr><td>${escHtml(m.model || '-')}</td><td>${formatNum(m.count)}</td></tr>`
-        ).join('');
-
-        container.innerHTML = `
-          <div class="stats-grid">
-            <div class="stat-card"><div class="value">${formatNum(s.totalRequests)}</div><div class="label">{{total_requests}}</div></div>
-            <div class="stat-card"><div class="value">${formatNum(s.todayRequests)}</div><div class="label">{{today}}</div></div>
-            <div class="stat-card"><div class="value">${s.activeUsers}</div><div class="label">{{active_users}}</div></div>
-          </div>
-          ${s.hourly.length > 0 ? `
-            <div style="margin-bottom:24px">
-              <div class="chart-bar">${bars}</div>
-              <div class="chart-labels"><span>${firstHour}</span><span>{{last_24h}}</span><span>${lastHour}</span></div>
-            </div>` : ''}
-          ${topModels ? `
-            <div class="table-wrap"><table>
-              <thead><tr><th>{{most_used}}</th><th>{{requests}}</th></tr></thead>
-              <tbody>${topModels}</tbody>
-            </table></div>` : ''}`;
-        const benchmarks = (s.benchmarks || []).filter(b => !b.error);
-        const benchContainer = document.getElementById('benchmarkResults');
-        if (benchmarks.length > 0) {
-          const benchRows = benchmarks.map(b => `<tr>
-            <td>${escHtml(b.model)}</td>
-            <td>${b.short_ttfb != null ? b.short_ttfb.toFixed(1) + 's' : '-'}</td>
-            <td>${b.short_total != null ? b.short_total.toFixed(1) + 's' : '-'}</td>
-            <td>${b.long_ttfb != null ? b.long_ttfb.toFixed(1) + 's' : '-'}</td>
-            <td>${b.long_total != null ? b.long_total.toFixed(1) + 's' : '-'}</td>
-          </tr>`).join('');
-          benchContainer.innerHTML = `
-            <div class="table-wrap"><table>
-              <thead><tr><th>{{model}}</th><th>{{short_ttfb}}</th><th>{{short_total}}</th><th>{{long_ttfb}}</th><th>{{long_total}}</th></tr></thead>
-              <tbody>${benchRows}</tbody>
-            </table></div>
-            <p class="config-note">{{bench_update}}</p>
-            <p class="config-note" style="margin-top:8px"><strong>{{bench_method}}</strong> {{bench_method_desc}}</p>`;
-        } else {
-          benchContainer.innerHTML = '<div class="empty">{{no_bench}}</div>';
-        }
-      } catch (err) {
-        document.getElementById('statsContainer').innerHTML = '<div class="empty">{{stats_load_fail}}</div>';
+        const s = await fetchJson('/stats');
+        renderSummary(s);
+        renderHourly(s.hourly);
+        renderTopModels(s.modelStats.slice(0, 5));
+        renderBenchmarks(s.benchmarks.filter(b => !b.error));
+      } catch {
+        setEmpty('statsContainer', '{{stats_load_fail}}');
+        setEmpty('benchmarkResults', '{{stats_load_fail}}');
       }
     }
+
+    // --- Registration ---
 
     let regEmailValue = '';
 
-    function showMsg(text, isError) {
-      const el = document.getElementById('regMsg');
-      el.textContent = text;
-      el.className = 'reg-msg ' + (isError ? 'error' : 'success');
-    }
-
-    async function handleRegister() {
-      const email = document.getElementById('regEmail').value.trim();
-      if (!email) return;
-      const btn = document.getElementById('regBtn');
+    // Returns the response body, or null after it has shown the error.
+    async function postStep(url, payload, btn) {
       btn.disabled = true;
-      showMsg('', false);
+      btn.setAttribute('aria-busy', 'true');
+      byId('regMsg').textContent = '';
       try {
-        const res = await fetch('/register', {
+        const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (!res.ok) {
-          showMsg(data.error?.message || '{{error_occurred}}', true);
-          btn.disabled = false;
-          return;
-        }
-        regEmailValue = email;
-        document.getElementById('regStep1').style.display = 'none';
-        document.getElementById('regStep2').style.display = 'block';
-        showMsg(data.message, false);
-        document.getElementById('regCode').focus();
+        if (res.ok) return data;
+        byId('regMsg').textContent = data.error?.message || '{{error_occurred}}';
       } catch {
-        showMsg('{{connection_error}}', true);
+        byId('regMsg').textContent = '{{connection_error}}';
+      } finally {
         btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+      }
+      return null;
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const email = byId('regEmail').value.trim();
+      if (!await postStep('/register', { email }, byId('regBtn'))) return;
+      regEmailValue = email;
+      byId('regStep1').hidden = true;
+      byId('regStep2').hidden = false;
+      byId('regCode').focus();
+    }
+
+    async function handleVerify(e) {
+      e.preventDefault();
+      const code = byId('regCode').value.trim();
+      const data = await postStep('/verify', { email: regEmailValue, code }, byId('verifyBtn'));
+      if (!data) return;
+      byId('regStep2').hidden = true;
+      byId('tokenDisplay').textContent = data.token;
+      byId('regStep3').hidden = false;
+      byId('copyBtn').focus();
+    }
+
+    async function copyToken() {
+      try {
+        await navigator.clipboard.writeText(byId('tokenDisplay').textContent);
+        byId('copyBtn').textContent = '{{copied}}';
+        setTimeout(() => { byId('copyBtn').textContent = '{{copy}}'; }, 2000);
+      } catch {
+        byId('regMsg').textContent = '{{copy_failed}}';
       }
     }
 
-    async function handleVerify() {
-      const code = document.getElementById('regCode').value.trim();
-      if (!code) return;
-      const btn = document.getElementById('verifyBtn');
-      btn.disabled = true;
-      showMsg('', false);
-      try {
-        const res = await fetch('/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: regEmailValue, code }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          showMsg(data.error?.message || '{{error_occurred}}', true);
-          btn.disabled = false;
-          return;
-        }
-        document.getElementById('regStep2').style.display = 'none';
-        document.getElementById('regMsg').style.display = 'none';
-        document.getElementById('regStep3').style.display = 'block';
-        document.getElementById('tokenDisplay').textContent = data.token;
-      } catch {
-        showMsg('{{connection_error}}', true);
-        btn.disabled = false;
-      }
-    }
+    byId('regStep1')?.addEventListener('submit', handleRegister);
+    byId('regStep2')?.addEventListener('submit', handleVerify);
+    byId('copyBtn')?.addEventListener('click', copyToken);
 
-    function copyToken() {
-      const token = document.getElementById('tokenDisplay').textContent;
-      navigator.clipboard.writeText(token).then(() => {
-        const msg = document.getElementById('copyMsg');
-        msg.style.display = 'block';
-        setTimeout(() => { msg.style.display = 'none'; }, 2000);
-      });
-    }
+    // --- Page controls ---
 
-    document.getElementById('regEmail')?.addEventListener('keydown', e => { if (e.key === 'Enter') handleRegister(); });
-    document.getElementById('regCode')?.addEventListener('keydown', e => { if (e.key === 'Enter') handleVerify(); });
+    byId('tickerSwitch').addEventListener('click', (e) => {
+      const stopped = byId('ticker').classList.toggle('is-stopped');
+      e.currentTarget.setAttribute('aria-pressed', String(stopped));
+    });
 
-    document.getElementById('baseUrl').textContent = location.origin;
-    document.getElementById('baseUrlRcp').textContent = location.origin;
+    const mobileMenu = document.querySelector('.menu-mobile');
+    mobileMenu.addEventListener('click', (e) => {
+      if (e.target.closest('a')) mobileMenu.open = false;
+    });
+
+    for (const el of document.querySelectorAll('[data-base-url]')) el.textContent = location.origin;
     loadStats();
     loadModels();
   </script>

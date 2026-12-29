@@ -199,36 +199,34 @@ async function readFormBody(req) {
 }
 
 const LOGIN_HTML_RAW = `<!DOCTYPE html>
-<html lang="tr"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>{{login_title}}</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Ctext x='4' y='23' font-family='monospace' font-size='22' font-weight='700' fill='%2300ff41'%3E%3E_%3C/text%3E%3C/svg%3E">
+<html lang="{{html_lang}}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#D4D0C8">
+<title>{{login_title}} - Anthronim</title>
+<link rel="icon" type="image/svg+xml" href="{{favicon}}">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'JetBrains Mono',monospace;background:#000;color:#00ff41;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
-.login{width:100%;max-width:360px}
-h1{font-size:14px;font-weight:700;letter-spacing:2px;margin-bottom:32px;padding-bottom:16px;border-bottom:1px solid #1a1a1a}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:10px;letter-spacing:1.5px;margin-bottom:6px}
-.field input{width:100%;background:#0a0a0a;border:1px solid #1a1a1a;color:#00ff41;padding:10px 12px;font-family:inherit;font-size:12px;outline:none}
-.field input:focus{border-color:#006b1d}
-button{width:100%;background:#002a0a;border:1px solid #006b1d;color:#00ff41;padding:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px}
-.error{color:#ff2d2d;font-size:11px;margin-bottom:16px}
+{{theme_css}}
 </style></head><body>
-<div class="login">
-<h1>{{login_heading}}</h1>
-<div class="error" id="err"></div>
+<div class="portal">
+<header class="site-header"><p class="logo"><a href="/">Anthronim</a></p><p class="best-viewed">{{best_viewed}}</p></header>
+<main class="stack">
+<section class="card login">
+<h1 class="card-head is-blue">{{login_title}}</h1>
+<p class="error-text" id="err" role="alert"></p>
 <form method="POST" action="/admin/login">
-<div class="field"><label>{{username}}</label><input name="username" autocomplete="username" required autofocus></div>
-<div class="field"><label>{{password}}</label><input name="password" type="password" autocomplete="current-password" required></div>
-<button type="submit">{{login_btn}}</button>
-</form></div>
+<div class="form-table">
+<label for="username">{{username}}</label><div><input id="username" name="username" autocomplete="username" required autofocus></div>
+<label for="password">{{password}}</label><div><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+</div>
+<button type="submit" class="btn btn-primary">{{login_btn}}</button>
+</form>
+</section>
+</main>
+<footer class="site-footer"><div class="footer-links"><a href="/set-lang/tr" lang="tr">Türkçe</a><a href="/set-lang/en" lang="en">English</a></div></footer>
+</div>
 <script>
-const p=new URLSearchParams(location.search);
-const e=document.getElementById('err');
-if(p.get('error')==='invalid')e.textContent='{{login_invalid}}';
-if(p.get('error')==='lockout')e.textContent='{{login_lockout}}';
+const messages = { invalid: '{{login_invalid}}', lockout: '{{login_lockout}}' };
+document.getElementById('err').textContent = messages[new URLSearchParams(location.search).get('error')] || '';
 </script></body></html>`;
 function preRenderLogin() {
   let raw = ADMIN_PATH === '/admin' ? LOGIN_HTML_RAW : LOGIN_HTML_RAW.replaceAll('/admin/login', ADMIN_PATH + '/login');

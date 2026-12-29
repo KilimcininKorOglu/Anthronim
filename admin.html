@@ -1,469 +1,138 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{html_lang}}">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="{{admin_meta}}">
-  <meta name="theme-color" content="#000000">
-  <title>{{admin_title}}</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Ctext x='4' y='23' font-family='monospace' font-size='22' font-weight='700' fill='%2300ff41'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#D4D0C8">
+  <title>{{admin_title}} - Anthronim</title>
+  <link rel="icon" type="image/svg+xml" href="{{favicon}}">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
-
-    :root {
-      --bg: #000000;
-      --surface: #0a0a0a;
-      --border: #1a1a1a;
-      --green: #00ff41;
-      --green-dim: #00ff41;
-      --green-muted: #006b1d;
-      --green-faint: #002a0a;
-      --red: #ff2d2d;
-      --red-dim: #661212;
-      --text: #00ff41;
-      --text-dim: #00ff41;
-      --text-muted: #00ff41;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 24px;
-      max-width: 1280px;
-      margin: 0 auto;
-      font-size: 13px;
-    }
-
-    /* --- HEADER --- */
-    .header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 32px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header h1 {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 2px;
-    }
-
-    .header-nav {
-      display: flex;
-      gap: 16px;
-    }
-
-    .header-nav a,
-    .header-nav form button {
-      color: var(--text-dim);
-      text-decoration: none;
-      font-size: 12px;
-      letter-spacing: 1px;
-    }
-    .header-nav form button {
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .header-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .pulse {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      background: var(--green);
-      border-radius: 50%;
-      margin-right: 6px;
-      animation: blink 2s infinite;
-    }
-
-    @keyframes blink {
-
-      0%,
-      100% {
-        opacity: 1;
-      }
-
-      50% {
-        opacity: .3;
-      }
-    }
-
-    /* --- STATS --- */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      margin-bottom: 32px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      padding: 20px 16px;
-    }
-
-    .stat-card .label {
-      font-size: 10px;
-      color: var(--text-muted);
-      letter-spacing: 1.5px;
-      margin-bottom: 8px;
-    }
-
-    .stat-card .value {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--green);
-      letter-spacing: -1px;
-    }
-
-    /* --- SECTIONS --- */
-    .section {
-      margin-bottom: 32px;
-    }
-
-    .section-header {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--text-dim);
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    /* --- FORM --- */
-    .add-form {
-      display: flex;
-      gap: 1px;
-      margin-bottom: 16px;
-      background: var(--border);
-      border: 1px solid var(--border);
-    }
-
-    .add-form input {
-      padding: 10px 12px;
-      border: none;
-      background: var(--surface);
-      color: var(--green);
-      font-family: inherit;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .add-form input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .add-form input:focus {
-      background: #0f0f0f;
-    }
-
-    .add-form input[name="key"],
-    .add-form input[name="token"] {
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .add-form input[name="label"] {
-      width: 160px;
-    }
-
-    /* --- BUTTONS --- */
-    button {
-      padding: 10px 16px;
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
-
-    .btn-primary {
-      background: var(--green-faint);
-      color: var(--green);
-      border: 1px solid var(--green-muted);
-    }
-
-    .btn-danger {
-      background: var(--red-dim);
-      color: var(--red);
-      border: 1px solid #441010;
-    }
-
-    .btn-sm {
-      padding: 4px 8px;
-      font-size: 10px;
-    }
-
-    /* --- TABLE --- */
-    .table-wrap {
-      border: 1px solid var(--border);
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th,
-    td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 1.5px;
-      background: var(--surface);
-    }
-
-    td {
-      color: var(--text-dim);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 6px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .5px;
-      border: 1px solid;
-    }
-
-    .badge-active {
-      color: var(--green);
-      border-color: var(--green-muted);
-      background: var(--green-faint);
-    }
-
-    .badge-inactive {
-      color: #005f17;
-      border-color: var(--border);
-      background: transparent;
-    }
-
-    /* --- CHART --- */
-    .chart-container {
-      height: 180px;
-      display: flex;
-      align-items: flex-end;
-      gap: 2px;
-      padding: 12px 0;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      padding: 16px 12px 8px;
-    }
-
-    .chart-bar-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 100%;
-      justify-content: flex-end;
-    }
-
-    .chart-bar {
-      width: 100%;
-      max-width: 24px;
-      background: var(--green);
-      min-height: 1px;
-    }
-
-    .chart-label {
-      font-size: 9px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-
-    .chart-count {
-      font-size: 9px;
-      color: var(--text-dim);
-      margin-bottom: 3px;
-    }
-
-    /* --- MISC --- */
-    .empty {
-      color: var(--text-muted);
-      padding: 24px 0;
-      text-align: center;
-      font-size: 11px;
-    }
-
-    .error-rate {
-      color: var(--red);
-    }
-
-    .actions {
-      display: flex;
-      gap: 4px;
-    }
-
-    .key-cell {
-      color: var(--text-muted);
-    }
-
-    .footer {
-      font-size: 10px;
-      color: var(--text-muted);
-      text-align: right;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    @media (max-width: 700px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .add-form {
-        flex-wrap: wrap;
-      }
-
-      .add-form input[name="key"],
-      .add-form input[name="token"] {
-        min-width: 100%;
-      }
-
-      th,
-      td {
-        padding: 6px 8px;
-      }
-    }
-
-    .editable {
-      cursor: pointer;
-      border-bottom: 1px dashed var(--green);
-    }
+{{theme_css}}
   </style>
 </head>
 
 <body>
+  <div class="portal">
 
-  <div class="header">
-    <h1>{{admin_title}}</h1>
-    <div class="header-nav">
-      <a href="/">{{home}}</a>
-      <a href="/admin/logs">{{logs}}</a>
-      <form method="POST" action="/admin/logout" style="display:inline;margin:0;"><button type="submit">{{logout}}</button></form>
-      <a href="/set-lang/tr">tr</a> · <a href="/set-lang/en">en</a>
-    </div>
+    <header class="site-header">
+      <p class="logo"><a href="/">Anthronim</a></p>
+      <p class="best-viewed">{{best_viewed}}</p>
+      <details class="menu-mobile">
+        <summary class="btn">{{menu}}</summary>
+        <ul>
+          <li><a href="/admin" aria-current="page">{{panel}}</a></li>
+          <li><a href="/admin/logs">{{logs}}</a></li>
+          <li><a href="/">{{home}}</a></li>
+          <li><form method="POST" action="/admin/logout"><button type="submit" class="btn-link">{{logout}}</button></form></li>
+        </ul>
+      </details>
+    </header>
+
+    <nav class="menu" aria-label="{{menu}}">
+      <ul>
+        <li><a href="/admin" aria-current="page">{{panel}}</a></li>
+        <li><a href="/admin/logs">{{logs}}</a></li>
+        <li><a href="/">{{home}}</a></li>
+        <li><form method="POST" action="/admin/logout"><button type="submit" class="btn-link">{{logout}}</button></form></li>
+      </ul>
+    </nav>
+
+    <main class="stack">
+      <h1 class="page-title">{{admin_title}}</h1>
+      <p class="notice" id="notice" role="alert" hidden></p>
+
+      <ul class="stat-list is-row">
+        <li>{{total_requests}}: <b id="totalRequests">-</b></li>
+        <li>{{today}}: <b id="todayRequests">-</b></li>
+        <li>{{active_keys}}: <b id="activeKeys">-</b></li>
+        <li>{{active_tokens}}: <b id="activeTokens">-</b></li>
+        <li>{{error_rate}}: <b id="errorRate">-</b></li>
+      </ul>
+
+      <section class="card">
+        <h2 class="card-head is-blue">{{access_keys}}</h2>
+        <form class="form-row" id="addTokenForm">
+          <label class="field is-wide">{{access_key}}
+            <input type="text" class="input-mono" name="token" placeholder="hermes-..." autocomplete="off" required>
+          </label>
+          <label class="field">{{label}}
+            <input type="text" name="label" autocomplete="off">
+          </label>
+          <button type="button" class="btn" id="generateBtn">{{generate}}</button>
+          <button type="submit" class="btn btn-primary">{{add_token}}</button>
+        </form>
+        <div id="tokensContainer">
+          <p class="empty">{{loading}}</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head is-blue">{{api_keys}}</h2>
+        <form class="form-row" id="addKeyForm">
+          <label class="field is-wide">{{api_key}}
+            <input type="text" class="input-mono" name="key" placeholder="nvapi-..." autocomplete="off" required>
+          </label>
+          <label class="field">{{label}}
+            <input type="text" name="label" autocomplete="off">
+          </label>
+          <button type="submit" class="btn">{{add_key}}</button>
+        </form>
+        <div id="keysContainer">
+          <p class="empty">{{loading}}</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head is-blue">{{benchmark_models}}</h2>
+        <form class="form-row" id="addBenchmarkForm">
+          <label class="field is-wide">{{model}}
+            <input type="text" class="input-mono" name="model" placeholder="minimaxai/minimax-m2.5" autocomplete="off" required>
+          </label>
+          <button type="submit" class="btn">{{add_model}}</button>
+        </form>
+        <div id="benchmarkModels">
+          <p class="empty">{{loading}}</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">{{hourly_chart}}</h2>
+        <div id="hourlyChart">
+          <p class="empty">{{loading}}</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">{{model_usage}}</h2>
+        <div class="bar-list" id="modelStats">
+          <p class="empty">{{loading}}</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">{{models_header}}</h2>
+        <div id="modelList">
+          <p class="empty">{{loading}}</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/set-lang/tr" lang="tr">Türkçe</a>
+        <a href="/set-lang/en" lang="en">English</a>
+      </div>
+      <p>{{auto_refresh}}</p>
+    </footer>
   </div>
-
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="label">{{total_requests}}</div>
-      <div class="value" id="totalRequests">-</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">{{last_24h_short}}</div>
-      <div class="value" id="todayRequests">-</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">{{active_keys}}</div>
-      <div class="value" id="activeKeys">-</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">{{active_tokens}}</div>
-      <div class="value" id="activeTokens">-</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">{{error_rate}}</div>
-      <div class="value" id="errorRate">-</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-header">{{hourly_chart}}</div>
-    <div class="chart-container" id="hourlyChart">
-      <div class="empty">{{loading}}</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-header">{{model_usage}}</div>
-    <div id="modelStats">
-      <div class="empty">{{loading}}</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-header">{{api_keys}}</div>
-    <form class="add-form" id="addKeyForm">
-      <input type="text" name="key" placeholder="nvapi-..." required>
-      <input type="text" name="label" placeholder="{{label}}">
-      <button type="submit" class="btn-primary">{{add}}</button>
-    </form>
-    <div id="keysContainer">
-      <div class="empty">{{loading}}</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-header">{{access_keys}}</div>
-    <form class="add-form" id="addTokenForm">
-      <input type="text" name="token" placeholder="hermes-..." required>
-      <input type="text" name="label" placeholder="{{label}}">
-      <button type="button" class="btn-primary" onclick="generateToken()">{{generate}}</button>
-      <button type="submit" class="btn-primary">{{add}}</button>
-    </form>
-    <div id="tokensContainer">
-      <div class="empty">{{loading}}</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-header">{{benchmark_models}}</div>
-    <form class="add-form" id="addBenchmarkForm">
-      <input type="text" name="model" placeholder="{{model_placeholder}}" required style="flex:1">
-      <button type="submit" class="btn-primary">{{add}}</button>
-    </form>
-    <div id="benchmarkModels">
-      <div class="empty">{{loading}}</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-header">{{available_models}}</div>
-    <div id="modelList">
-      <div class="empty">{{loading}}</div>
-    </div>
-  </div>
-
-  <div class="footer">{{auto_refresh}}</div>
 
   <script>
     const API_BASE = '/admin/api';
+    const LOCALE = '{{locale}}';
+    const byId = id => document.getElementById(id);
 
     async function apiFetch(path, opts = {}) {
       const res = await fetch(API_BASE + path, {
@@ -475,110 +144,12 @@
       return data;
     }
 
-    function generateToken() {
-      const bytes = new Uint8Array(24);
-      crypto.getRandomValues(bytes);
-      const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-      document.querySelector('#addTokenForm input[name="token"]').value = 'hermes-' + hex;
+    function showNotice(text) {
+      byId('notice').textContent = text;
+      byId('notice').hidden = !text;
     }
 
-    function formatNumber(n) {
-      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
-      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
-      return String(n);
-    }
-
-    function formatDate(dateStr) {
-      if (!dateStr) return '-';
-      const d = new Date(dateStr + 'Z');
-      return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    }
-
-    async function loadStats() {
-      try {
-        const stats = await apiFetch('/stats');
-        document.getElementById('totalRequests').textContent = formatNumber(stats.total_requests);
-        document.getElementById('todayRequests').textContent = formatNumber(stats.today_requests);
-        document.getElementById('activeKeys').textContent = stats.active_keys;
-        document.getElementById('activeTokens').textContent = stats.active_tokens;
-        const errorRate = stats.total_requests > 0
-          ? ((stats.error_requests / stats.total_requests) * 100).toFixed(1) + '%'
-          : '0%';
-        const errorEl = document.getElementById('errorRate');
-        errorEl.textContent = errorRate;
-        if (stats.error_requests > 0) errorEl.classList.add('error-rate');
-        else errorEl.classList.remove('error-rate');
-        renderHourlyChart(stats.hourly);
-        renderModelStats(stats.modelStats);
-      } catch (err) {
-        alert('{{api_error}}');
-      }
-    }
-
-    function renderHourlyChart(hourly) {
-      const container = document.getElementById('hourlyChart');
-      if (!hourly || hourly.length === 0) {
-        container.innerHTML = '<div class="empty">{{no_data}}</div>';
-        return;
-      }
-      const max = Math.max(...hourly.map(h => h.count), 1);
-      container.innerHTML = hourly.map(h => {
-        const pct = (h.count / max) * 100;
-        const hour = h.hour.slice(11, 16);
-        return `<div class="chart-bar-wrapper">
-      <div class="chart-count">${h.count}</div>
-      <div class="chart-bar" style="height:${Math.max(pct, 2)}%"></div>
-      <div class="chart-label">${hour}</div>
-    </div>`;
-      }).join('');
-    }
-
-    function renderModelStats(models) {
-      const container = document.getElementById('modelStats');
-      if (!models || models.length === 0) {
-        container.innerHTML = '<div class="empty">{{no_data}}</div>';
-        return;
-      }
-      container.innerHTML = '<div class="table-wrap"><table><thead><tr><th>{{model}}</th><th>{{requests}}</th></tr></thead><tbody>' +
-        models.map(m => `<tr><td>${escHtml(m.model || 'bilinmeyen')}</td><td>${formatNumber(m.count)}</td></tr>`).join('') +
-        '</tbody></table></div>';
-    }
-
-    async function loadKeys() {
-      try {
-        const keys = await apiFetch('/keys');
-        const container = document.getElementById('keysContainer');
-        if (keys.length === 0) {
-          container.innerHTML = '<div class="empty">{{no_api_keys}}</div>';
-          return;
-        }
-        container.innerHTML = `<div class="table-wrap"><table>
-      <thead><tr>
-        <th>{{label}}</th>
-        <th>{{key_col}}</th>
-        <th>{{status}}</th>
-        <th>{{requests}}</th>
-        <th>{{errors_col}}</th>
-        <th>{{last_used}}</th>
-        <th>{{actions}}</th>
-      </tr></thead>
-      <tbody>${keys.map(k => `<tr>
-        <td>${escHtml(k.label || '-')}</td>
-        <td class="key-cell">${escHtml(k.key)}</td>
-        <td><span class="badge ${k.is_active ? 'badge-active' : 'badge-inactive'}">${k.is_active ? '{{active}}' : '{{inactive}}'}</span></td>
-        <td>${formatNumber(k.request_count)}</td>
-        <td>${k.error_count > 0 ? '<span class="error-rate">' + formatNumber(k.error_count) + '</span>' : '0'}</td>
-        <td>${formatDate(k.last_used_at)}</td>
-        <td class="actions">
-          <button class="btn-sm ${k.is_active ? 'btn-danger' : 'btn-primary'}" onclick="toggleKey(${k.id}, ${!k.is_active})">${k.is_active ? '{{disable}}' : '{{enable}}'}</button>
-          <button class="btn-sm btn-danger" onclick="deleteKey(${k.id})">{{delete}}</button>
-        </td>
-      </tr>`).join('')}</tbody>
-    </table></div>`;
-      } catch (err) {
-        alert('{{api_error}}');
-      }
-    }
+    // --- Formatting ---
 
     function escHtml(s) {
       const d = document.createElement('div');
@@ -590,215 +161,192 @@
       return (s || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    async function toggleKey(id, isActive) {
-      try {
-        await apiFetch('/keys/' + id, { method: 'PATCH', body: JSON.stringify({ isActive }) });
-        await refresh();
-      } catch (err) {
-        alert('Hata: ' + err.message);
-      }
+    const formatNumber = n => n.toLocaleString(LOCALE);
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      return new Date(dateStr + 'Z').toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     }
 
-    async function deleteKey(id) {
-      if (!confirm('{{confirm_delete_key}}')) return;
-      try {
-        await apiFetch('/keys/' + id, { method: 'DELETE' });
-        await refresh();
-      } catch (err) {
-        alert('Hata: ' + err.message);
-      }
+    function setEmpty(id, text) {
+      byId(id).innerHTML = `<p class="empty">${text}</p>`;
     }
 
-    document.getElementById('addKeyForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const key = form.key.value.trim();
-      const label = form.label.value.trim();
-      if (!key) return;
-      try {
-        await apiFetch('/keys', { method: 'POST', body: JSON.stringify({ key, label }) });
-        form.reset();
-        await refresh();
-      } catch (err) {
-        alert('Hata: ' + err.message);
-      }
-    });
+    // --- Statistics ---
 
-    async function loadTokens() {
-      try {
-        const tokens = await apiFetch('/tokens');
-        const container = document.getElementById('tokensContainer');
-        if (tokens.length === 0) {
-          container.innerHTML = '<div class="empty">{{no_access_keys}}</div>';
-          return;
-        }
-        container.innerHTML = `<div class="table-wrap"><table>
+    function renderSummary(stats) {
+      byId('totalRequests').textContent = formatNumber(stats.total_requests);
+      byId('todayRequests').textContent = formatNumber(stats.today_requests);
+      byId('activeKeys').textContent = formatNumber(stats.active_keys);
+      byId('activeTokens').textContent = formatNumber(stats.active_tokens);
+      const rate = stats.total_requests > 0 ? stats.error_requests / stats.total_requests : 0;
+      byId('errorRate').textContent = rate.toLocaleString(LOCALE, { style: 'percent', maximumFractionDigits: 1 });
+      byId('errorRate').classList.toggle('is-error', rate > 0);
+    }
+
+    function renderHourlyChart(hourly) {
+      if (hourly.length === 0) return setEmpty('hourlyChart', '{{no_data}}');
+      const max = Math.max(...hourly.map(h => h.count), 1);
+      const hours = hourly.map(h => ({ hour: h.hour.slice(11, 16), count: h.count }));
+      byId('hourlyChart').innerHTML = `
+        <div class="chart is-tall" role="img" aria-label="${hours.map(h => `${h.hour}: ${h.count}`).join(', ')}">
+          ${hours.map(h => `<div class="chart-col" title="${h.hour}: ${h.count}"><div class="chart-count">${h.count}</div><div class="chart-bar" style="height:${(h.count / max) * 100}%"></div></div>`).join('')}
+        </div>
+        <div class="chart-hours" aria-hidden="true">${hours.map(h => `<div class="chart-hour">${h.hour}</div>`).join('')}</div>`;
+    }
+
+    function renderModelStats(models) {
+      if (models.length === 0) return setEmpty('modelStats', '{{no_data}}');
+      const max = models[0].count;
+      byId('modelStats').innerHTML = models.map(m => `
+        <div class="bar-row"><span>${escHtml(m.model || '{{unknown}}')}</span><em>${formatNumber(m.count)}</em>
+          <div class="bar-track"><div class="bar-fill" style="width:${(m.count / max) * 100}%"></div></div>
+        </div>`).join('');
+    }
+
+    // --- Tables ---
+
+    const statusTag = active => active
+      ? '<span class="tag">{{active}}</span>'
+      : '<span class="tag is-off">{{inactive}}</span>';
+
+    const rowActions = (resource, row) => `<td><div class="row-actions">
+        <button type="button" class="btn btn-small" data-action="toggle" data-resource="${resource}" data-id="${row.id}" data-active="${!row.is_active}">${row.is_active ? '{{disable}}' : '{{enable}}'}</button>
+        <button type="button" class="btn btn-small btn-danger" data-action="delete" data-resource="${resource}" data-id="${row.id}">{{delete}}</button>
+      </div></td>`;
+
+    const usageCells = row => `
+      <td class="num is-low">${formatNumber(row.request_count)}</td>
+      <td class="num is-low ${row.error_count > 0 ? 'is-error' : ''}">${formatNumber(row.error_count)}</td>
+      <td class="nowrap mono is-low">${formatDate(row.last_used_at)}</td>`;
+
+    const credentialTable = (keyHeading, rows) => `<table>
       <thead><tr>
-        <th>{{label}}</th>
-        <th>{{token_col}}</th>
-        <th>{{status}}</th>
-        <th>{{requests}}</th>
-        <th>{{errors_col}}</th>
-        <th>{{last_used}}</th>
-        <th>{{actions}}</th>
-      </tr></thead>
-      <tbody>${tokens.map(t => `<tr>
-        <td class="editable" data-edit-id="${t.id}" data-edit-field="label" data-edit-current="${escAttr(t.label)}">${escHtml(t.label || '-')}</td>
-        <td class="key-cell editable" data-edit-id="${t.id}" data-edit-field="token" data-edit-current="${escAttr(t.token)}">${escHtml(t.token)}</td>
-        <td><span class="badge ${t.is_active ? 'badge-active' : 'badge-inactive'}">${t.is_active ? '{{active}}' : '{{inactive}}'}</span></td>
-        <td>${formatNumber(t.request_count)}</td>
-        <td>${t.error_count > 0 ? '<span class="error-rate">' + formatNumber(t.error_count) + '</span>' : '0'}</td>
-        <td>${formatDate(t.last_used_at)}</td>
-        <td class="actions">
-          <button class="btn-sm ${t.is_active ? 'btn-danger' : 'btn-primary'}" onclick="toggleToken(${t.id}, ${!t.is_active})">${t.is_active ? '{{disable}}' : '{{enable}}'}</button>
-          <button class="btn-sm btn-danger" onclick="deleteToken(${t.id})">{{delete}}</button>
-        </td>
-      </tr>`).join('')}</tbody>
-    </table></div>`;
-      } catch (err) {
-        alert('{{api_error}}');
-      }
+        <th scope="col">{{label}}</th><th scope="col">${keyHeading}</th><th scope="col">{{status}}</th>
+        <th scope="col" class="num is-low">{{requests}}</th><th scope="col" class="num is-low">{{errors_col}}</th>
+        <th scope="col" class="is-low">{{last_used}}</th><th scope="col">{{actions}}</th>
+      </tr></thead><tbody>${rows.join('')}</tbody></table>`;
+
+    const editCell = (token, field, text) =>
+      `<button type="button" class="btn-link" title="{{edit}}" data-action="edit" data-id="${token.id}" data-field="${field}" data-current="${escAttr(token[field])}">${escHtml(text)}</button>`;
+
+    function renderKeys(keys) {
+      if (keys.length === 0) return setEmpty('keysContainer', '{{no_api_keys}}');
+      byId('keysContainer').innerHTML = credentialTable('{{api_key}}', keys.map(k => `<tr>
+        <td>${escHtml(k.label || '-')}</td><td class="mono">${escHtml(k.key)}</td><td>${statusTag(k.is_active)}</td>
+        ${usageCells(k)}${rowActions('keys', k)}</tr>`));
     }
 
-    async function editToken(id, field, current) {
-      const prompts = { label: 'New label:', token: 'New token:' };
-      const value = prompt(prompts[field], current);
-      if (value === null || value.trim() === current) return;
-      try {
-        await apiFetch('/tokens/' + id, { method: 'PATCH', body: JSON.stringify({ [field]: value.trim() }) });
-        await refresh();
-      } catch (err) {
-        alert('Hata: ' + err.message);
-      }
+    function renderTokens(tokens) {
+      if (tokens.length === 0) return setEmpty('tokensContainer', '{{no_access_keys}}');
+      byId('tokensContainer').innerHTML = credentialTable('{{access_key}}', tokens.map(t => `<tr>
+        <td>${editCell(t, 'label', t.label || '-')}</td><td class="mono">${editCell(t, 'token', t.token)}</td><td>${statusTag(t.is_active)}</td>
+        ${usageCells(t)}${rowActions('tokens', t)}</tr>`));
     }
 
-    async function toggleToken(id, isActive) {
-      try {
-        await apiFetch('/tokens/' + id, { method: 'PATCH', body: JSON.stringify({ isActive }) });
-        await refresh();
-      } catch (err) {
-        alert('Hata: ' + err.message);
-      }
+    function renderBenchmarks(models) {
+      if (models.length === 0) return setEmpty('benchmarkModels', '{{no_bench_models}}');
+      byId('benchmarkModels').innerHTML = `<table>
+        <thead><tr><th scope="col">{{model}}</th><th scope="col">{{status}}</th><th scope="col">{{actions}}</th></tr></thead>
+        <tbody>${models.map(m => `<tr><td class="mono">${escHtml(m.model)}</td><td>${statusTag(m.is_active)}</td>${rowActions('benchmarks', m)}</tr>`).join('')}</tbody></table>`;
     }
 
-    async function deleteToken(id) {
-      if (!confirm('{{confirm_delete_token}}')) return;
-      try {
-        await apiFetch('/tokens/' + id, { method: 'DELETE' });
-        await refresh();
-      } catch (err) {
-        alert('Hata: ' + err.message);
-      }
-    }
-
-    document.getElementById('addTokenForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const token = form.token.value.trim();
-      const label = form.label.value.trim();
-      if (!token) return;
-      try {
-        await apiFetch('/tokens', { method: 'POST', body: JSON.stringify({ token, label }) });
-        form.reset();
-        await refresh();
-      } catch (err) {
-        alert('Hata: ' + err.message);
-      }
-    });
-
-    // Delegated handler for inline-editable token cells. Reading the current
-    // value from dataset (an HTML-attribute context) keeps it out of any
-    // JS-string context, so attacker-controlled labels cannot break out.
-    document.getElementById('tokensContainer').addEventListener('click', (e) => {
-      const cell = e.target.closest('.editable[data-edit-field]');
-      if (!cell) return;
-      editToken(Number(cell.dataset.editId), cell.dataset.editField, cell.dataset.editCurrent);
-    });
-
-    async function loadBenchmarks() {
-      try {
-        const models = await apiFetch('/benchmarks');
-        const container = document.getElementById('benchmarkModels');
-        if (models.length === 0) {
-          container.innerHTML = '<div class="empty">{{no_bench_models}}</div>';
-          return;
-        }
-        container.innerHTML = '<div class="table-wrap"><table><thead><tr><th>{{model}}</th><th>{{status}}</th><th></th></tr></thead><tbody>' +
-          models.map(m => `<tr>
-            <td class="key-cell">${escHtml(m.model)}</td>
-            <td><span class="badge ${m.is_active ? 'badge-active' : 'badge-inactive'}">${m.is_active ? '{{active}}' : '{{inactive}}'}</span></td>
-            <td class="actions">
-              <button class="btn-sm ${m.is_active ? 'btn-danger' : 'btn-primary'}" onclick="toggleBenchmark(${m.id},${!m.is_active})">${m.is_active ? '{{disable}}' : '{{enable}}'}</button>
-              <button class="btn-sm btn-danger" onclick="deleteBenchmark(${m.id})">{{delete}}</button>
-            </td>
-          </tr>`).join('') +
-          '</tbody></table></div>';
-      } catch (err) {
-        alert('{{api_error}}');
-      }
-    }
-
-    async function toggleBenchmark(id, isActive) {
-      await apiFetch('/benchmarks/' + id, { method: 'PATCH', body: JSON.stringify({ isActive }) });
-      await refresh();
-    }
-
-    async function deleteBenchmark(id) {
-      if (!confirm('{{confirm_delete_bench}}')) return;
-      await apiFetch('/benchmarks/' + id, { method: 'DELETE' });
-      await refresh();
-    }
-
-    document.getElementById('addBenchmarkForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const model = e.target.model.value.trim();
-      if (!model) return;
-      try {
-        await apiFetch('/benchmarks', { method: 'POST', body: JSON.stringify({ model }) });
-        e.target.reset();
-        await refresh();
-      } catch (err) {
-        alert('Hata: ' + err.message);
-      }
-    });
+    // --- Model catalog ---
 
     let cachedModelList = null;
 
     async function loadModels() {
-      try {
-        if (!cachedModelList) {
-          const res = await apiFetch('/models');
-          cachedModelList = res.data || [];
-        }
-        const container = document.getElementById('modelList');
-        if (cachedModelList.length === 0) {
-          container.innerHTML = '<div class="empty">{{no_models}}</div>';
-          return;
-        }
-        const stats = await apiFetch('/stats');
-        const usageMap = {};
-        for (const s of (stats.modelStats || [])) {
-          usageMap[s.model] = s.count;
-        }
-        const grouped = {};
-        for (const m of cachedModelList) {
-          const owner = m.id.includes('/') ? m.id.split('/')[0] : 'bilinmeyen';
-          if (!grouped[owner]) grouped[owner] = [];
-          grouped[owner].push({ id: m.id, count: usageMap[m.id] || 0 });
-        }
-        const owners = Object.keys(grouped).sort();
-        container.innerHTML = '<div class="table-wrap"><table><thead><tr><th>{{provider}}</th><th>{{model}}</th><th>{{requests}}</th></tr></thead><tbody>' +
-          owners.flatMap(owner => grouped[owner].map((m, i) =>
-            `<tr><td>${i === 0 ? escHtml(owner) : ''}</td><td class="key-cell">${escHtml(m.id)}</td><td>${m.count > 0 ? formatNumber(m.count) : '-'}</td></tr>`
-          )).join('') +
-          '</tbody></table></div>';
-      } catch (err) {
-        alert('{{api_error}}');
+      // An empty list is not kept, so the next refresh asks again.
+      if (cachedModelList) return;
+      const { data = [] } = await apiFetch('/models');
+      if (data.length === 0) return setEmpty('modelList', '{{no_models}}');
+      cachedModelList = data;
+      const grouped = {};
+      for (const { id } of data) {
+        const owner = id.includes('/') ? id.split('/')[0] : '{{unknown}}';
+        (grouped[owner] ??= []).push(id);
       }
+      byId('modelList').innerHTML = '<div class="provider-list">' + Object.keys(grouped).sort().map(owner =>
+        `<details><summary>${escHtml(owner)} (${grouped[owner].length})</summary><ul>${grouped[owner].map(id => `<li>${escHtml(id)}</li>`).join('')}</ul></details>`
+      ).join('') + '</div>';
+    }
+
+    // --- Changes ---
+
+    const DELETE_PROMPTS = {
+      keys: '{{confirm_delete_key}}',
+      tokens: '{{confirm_delete_token}}',
+      benchmarks: '{{confirm_delete_bench}}',
+    };
+    const EDIT_PROMPTS = { label: '{{new_label_prompt}}', token: '{{new_token_prompt}}' };
+
+    // Returns false after it has shown the error.
+    async function change(path, method, body) {
+      try {
+        await apiFetch(path, { method, body: body && JSON.stringify(body) });
+      } catch (err) {
+        showNotice(err.message);
+        byId('notice').scrollIntoView({ block: 'center' });
+        return false;
+      }
+      await refresh();
+      return true;
+    }
+
+    const actions = {
+      toggle: d => change(`/${d.resource}/${d.id}`, 'PATCH', { isActive: d.active === 'true' }),
+      delete: d => confirm(DELETE_PROMPTS[d.resource]) && change(`/${d.resource}/${d.id}`, 'DELETE'),
+      edit: (d) => {
+        const value = prompt(EDIT_PROMPTS[d.field], d.current)?.trim();
+        if (value === undefined || value === d.current) return;
+        change(`/tokens/${d.id}`, 'PATCH', { [d.field]: value });
+      },
+    };
+
+    // Row values are read from the dataset (an HTML attribute context), never
+    // from an inline handler, so a hostile label cannot break out into script.
+    document.querySelector('main').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (btn) actions[btn.dataset.action](btn.dataset);
+    });
+
+    function bindAddForm(formId, path) {
+      byId(formId).addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const values = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
+        if (await change(path, 'POST', values)) form.reset();
+      });
+    }
+
+    bindAddForm('addTokenForm', '/tokens');
+    bindAddForm('addKeyForm', '/keys');
+    bindAddForm('addBenchmarkForm', '/benchmarks');
+
+    byId('generateBtn').addEventListener('click', () => {
+      const bytes = crypto.getRandomValues(new Uint8Array(24));
+      const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      byId('addTokenForm').token.value = 'hermes-' + hex;
+    });
+
+    // --- Refresh ---
+
+    async function loadStats() {
+      const stats = await apiFetch('/stats');
+      renderSummary(stats);
+      renderHourlyChart(stats.hourly);
+      renderModelStats(stats.modelStats);
     }
 
     async function refresh() {
-      await Promise.all([loadStats(), loadKeys(), loadTokens(), loadBenchmarks(), loadModels()]);
+      const results = await Promise.allSettled([
+        loadStats(),
+        apiFetch('/keys').then(renderKeys),
+        apiFetch('/tokens').then(renderTokens),
+        apiFetch('/benchmarks').then(renderBenchmarks),
+        loadModels(),
+      ]);
+      showNotice(results.some(r => r.status === 'rejected') ? '{{refresh_failed}}' : '');
     }
 
     refresh();
