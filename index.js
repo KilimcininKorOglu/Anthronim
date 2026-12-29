@@ -377,7 +377,7 @@ async function handleRegistration(req, res, pathname) {
     return;
   }
   if (!allowRegistration(getClientIp(req))) {
-    sendJson(res, 429, { error: { type: 'rate_limit_error', message: `[Proxy] Too many requests from this IP. Limit: ${REG_MAX_PER_IP} per hour` } });
+    sendJson(res, 429, { error: { type: 'rate_limit_error', message: `[Proxy] Too many requests from this IP. Limit: ${REG_MAX_PER_IP} per ${REG_IP_WINDOW_MS / 60000} minutes` } });
     return;
   }
   const body = await readJsonBody(req);
