@@ -268,7 +268,7 @@ rm -f ./docker-data/anthronim.db-wal ./docker-data/anthronim.db-shm
 docker compose up -d
 ```
 
-Yedekleri birincil sunucu diskinin dışında (nesne depolama, ayrı disk) saklamanız önerilir. Coolify sunucusu taşınırken `docker-data` dizininin de taşındığından emin olun.
+Yedekleri birincil sunucu diskinin dışında (nesne depolama, ayrı disk) saklamanız önerilir. Sunucu taşınırken `docker-data` dizininin de taşındığından emin olun.
 
 ## Yönetim Paneli
 
