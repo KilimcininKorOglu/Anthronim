@@ -379,7 +379,7 @@ async function handlePatchToken(req, res, id) {
   const label = typeof body.label === 'string' ? body.label.trim() : undefined;
   const token = typeof body.token === 'string' ? body.token.trim() : undefined;
   if (label !== undefined || token !== undefined) {
-    sendResult(res, updateToken(id, { label, token }), 'Erişim anahtarı bulunamadı');
+    sendUnlessDuplicate(res, () => sendResult(res, updateToken(id, { label, token }), 'Erişim anahtarı bulunamadı'), 'Bu erişim anahtarı zaten mevcut');
     return;
   }
   if (typeof body.isActive !== 'boolean') {
