@@ -1,4 +1,5 @@
 node_modules/
+THIRD_PARTY_LICENSES.txt
 .env
 .env.*
 !.env.example

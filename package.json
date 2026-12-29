@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
+    "licenses": "node scripts/licenses.mjs",
     "docker:build": "docker compose build",
     "docker:up": "docker compose up -d",
     "docker:dev": "docker compose --profile dev up dev",

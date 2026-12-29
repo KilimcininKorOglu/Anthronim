@@ -388,3 +388,5 @@ Projede derleme adımı, linter ve otomatik test yoktur.
 ## Lisans
 
 MIT. Tam metin [`LICENSE`](LICENSE) dosyasındadır.
+
+Docker image'ı, içindeki üçüncü taraf yazılımların lisans metinlerini `/app/THIRD_PARTY_LICENSES.txt` dosyasında taşır. Dosya her derlemede `npm run licenses` ile üretilir.
