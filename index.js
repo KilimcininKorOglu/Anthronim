@@ -835,6 +835,21 @@ function convertMessage(msg) {
   return { role: msg.role, content: textParts };
 }
 
+// Waits until the response accepts more data. A closed response never drains,
+// so "close" must end the wait too, or the stream handler hangs forever.
+function drainOrClose(res) {
+  if (res.destroyed) return Promise.resolve();
+  return new Promise(resolve => {
+    const done = () => {
+      res.off('drain', done);
+      res.off('close', done);
+      resolve();
+    };
+    res.on('drain', done);
+    res.on('close', done);
+  });
+}
+
 async function handleStream(upstream, model, res) {
   const id = `msg_${Date.now()}`;
   const dec = new TextDecoder();
@@ -862,7 +877,7 @@ async function handleStream(upstream, model, res) {
     if (clientGone) return;
     try {
       if (!res.write(chunk)) {
-        await new Promise(resolve => res.once('drain', resolve));
+        await drainOrClose(res);
       }
     } catch (err) {
       if (err.code === 'ERR_STREAM_DESTROYED' || err.code === 'ECONNRESET') {
