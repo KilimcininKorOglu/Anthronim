@@ -39,7 +39,7 @@ Sürüm geçmişi [`CHANGELOG.md`](CHANGELOG.md) dosyasındadır.
 - Yönetim panelinde anahtarlar, erişim anahtarları, istatistikler, loglar ve benchmark modelleri yönetilir.
 - Kullanıcılar isteğe bağlı olarak e-posta doğrulamasıyla kendi erişim anahtarını alabilir.
 - Seçilen modellerin yanıt süreleri düzenli olarak ölçülür ve ana sayfada yayımlanır.
-- Arayüz Türkçe ve İngilizcedir.
+- Arayüz Türkçe ve İngilizcedir. Açık ve koyu tema cihaz ayarını izler, sayfanın üstündeki düğmeyle değiştirilebilir.
 - Tek çalışma zamanı bağımlılığı `better-sqlite3` paketidir. Framework kullanılmaz.
 
 ## Gereksinimler
@@ -212,6 +212,8 @@ Hiçbir değişken tek başına zorunlu değildir. Ancak veritabanında NVIDIA a
 | `LOG_CLEANUP_HOURS`      | `6`        | Eski logları silme aralığı (saat)      |
 | `BENCH_INTERVAL_MINUTES` | `60`       | Benchmark aralığı (dakika)             |
 
+Her benchmark turu, etkin her modele NVIDIA anahtarlarınızla iki istek gönderir (en çok 100 ve 2048 token). İlk tur açılıştan 30 saniye sonra başlar.
+
 ### E-posta ile kayıt
 
 | Değişken                | Varsayılan  | Açıklama                                                                 |
@@ -246,6 +248,13 @@ Hiçbir değişken tek başına zorunlu değildir. Ancak veritabanında NVIDIA a
 | POST   | `/v1/messages` | Anthropic Messages API, akışlı (`stream: true`) veya akışsız |
 
 Anahtarı `x-api-key: <anahtar>` veya `Authorization: Bearer <anahtar>` başlığıyla gönderin.
+
+NVIDIA'ya iletilen istek alanları: `model`, `messages`, `system`, `max_tokens`, `stream`, `temperature`, `top_p`, `stop_sequences`, `tools` ve `tool_choice`. Diğer alanlar (örneğin `top_k` ve `thinking`) yok sayılır.
+
+Desteklenmeyenler:
+
+- URL ile verilen görseller. Mesaja doğrudan eklenen görseli base64 olarak gönderin, aksi halde istek 400 döner.
+- `/v1/messages/count_tokens` ve yukarıdaki tablolarda bulunmayan diğer Anthropic endpoint'leri. Bunlar 404 döner.
 
 ### Yönetim
 
@@ -289,6 +298,10 @@ Hata mesajının başındaki etiket sorunun kaynağını gösterir: `[Proxy]` An
 | 529       | `overloaded_error`      | NVIDIA istek sınırı doldu. Proxy önce başka bir anahtarla bir kez dener |
 
 Diğer NVIDIA hataları aynı HTTP koduyla ve `api_error` türüyle iletilir. Context sınırı aşıldığında mesaj `prompt is too long` ile başlar. Claude Code bunu görünce konuşmayı özetleyip devam eder.
+
+`/register` ve `/verify` hataları ayrıca sabit bir `error.code` alanı taşır, örneğin `email_invalid` veya `code_invalid`. Bu iki endpoint, deneme veya istek sınırı aşıldığında 429 ve `rate_limit_error` döner.
+
+Yönetim API'si farklı bir biçim kullanır: `{ "error": "mesaj" }`.
 
 ## NVIDIA API anahtarları
 
@@ -369,6 +382,7 @@ Yedekleri sunucudan farklı bir diskte veya object storage'da saklayın.
 ```bash
 npm run dev               # Değişiklikte sunucuyu yeniden başlatır
 node --check index.js     # Sözdizimi kontrolü
+npm run licenses          # Üçüncü taraf lisans dosyasını üretir
 ```
 
 Projede derleme adımı, linter ve otomatik test yoktur.
@@ -382,7 +396,8 @@ Projede derleme adımı, linter ve otomatik test yoktur.
 | `models.js`                             | NVIDIA model listesi ve cache'i                             |
 | `lang.js`                               | Türkçe ve İngilizce metinler, sayfa şablonları              |
 | `index.html`, `admin.html`, `logs.html` | Sayfalar                                                    |
-| `theme.css`                             | Bütün sayfaların stili                                      |
+| `theme.css`                             | Bütün sayfaların stili, açık ve koyu tema renkleri          |
+| `scripts/licenses.mjs`                  | Üçüncü taraf lisans dosyasını üretir                        |
 
 Çalışma sırasında okunan yeni bir dosya eklerseniz onu `Dockerfile` içindeki `COPY` satırına ve `docker-compose.yml` içindeki `dev` servisine de ekleyin.
 
@@ -390,4 +405,12 @@ Projede derleme adımı, linter ve otomatik test yoktur.
 
 MIT. Tam metin [`LICENSE`](LICENSE) dosyasındadır.
 
-Docker image'ı, içindeki üçüncü taraf yazılımların lisans metinlerini `/app/THIRD_PARTY_LICENSES.txt` dosyasında taşır. Dosya her derlemede `npm run licenses` ile üretilir.
+### Üçüncü taraf lisansları
+
+Node.js, SQLite ve npm paketlerinin lisans metinleri `THIRD_PARTY_LICENSES.txt` dosyasında toplanır. Bu dosya depoda tutulmaz, her Docker derlemesinde yeniden üretilir ve image içinde `/app/THIRD_PARTY_LICENSES.txt` yolunda durur. Çalışan container'dan okumak için:
+
+```bash
+docker compose exec anthronim cat /app/THIRD_PARTY_LICENSES.txt
+```
+
+Dosyayı Docker olmadan proje dizininde üretmek için `npm run licenses` komutunu çalıştırın. Komut internet bağlantısı ister. Lisans metni bulunamayan bir paket varsa komut ve Docker derlemesi hata verir.
