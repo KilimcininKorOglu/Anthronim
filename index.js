@@ -89,7 +89,7 @@ const server = http.createServer({ noDelay: true, keepAlive: true }, async (req,
     if (pathname === '/') {
       const page = pageKey(req);
       const etag = indexEtag[page];
-      const headers = { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'public, max-age=300', 'ETag': etag, 'Vary': 'Cookie' };
+      const headers = { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'public, max-age=300', 'ETag': etag, 'Vary': 'Cookie, Accept-Language' };
       if (matchETag(req.headers['if-none-match'], etag)) {
         res.writeHead(304, headers);
         res.end();
