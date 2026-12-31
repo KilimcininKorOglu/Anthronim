@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.3.0] - 2026-12-31
+
+### Added
+- Dark theme on every page. The pages follow the device until the visitor uses the theme button in the header, and an `HttpOnly` cookie keeps the choice
+- `POST /theme/light` and `POST /theme/dark` endpoints that store the theme
+
+### Changed
+- Run the scrolling text on every page and screen width, also under reduced motion, and remove its button
+- Link to the access key form from the header of the home page
+- Ship the license texts of all third-party software in the container image, in `/app/THIRD_PARTY_LICENSES.txt`
+- Keep local databases and hidden files out of the Docker build context
+- List the theme endpoint in README
+
+### Fixed
+- Vary the cached home page by `Accept-Language`, so a shared cache cannot serve the wrong language
+
 ## [2.2.1] - 2026-12-30
 
 ### Changed
