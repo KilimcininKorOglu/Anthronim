@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.3.1] - 2026-12-31
+
+### Changed
+- Describe the third-party license file, the forwarded request fields, the unsupported features and the error formats in README
+- Remove an unused variable from the benchmark code
+- Update the install-time dependency `semver` to 7.8.6, which fixes a denial of service advisory (GHSA-rfgr-cjwv-66j6)
+
+### Fixed
+- Point to `GET /v1/models` when a model takes no images, instead of suggesting models that NVIDIA retired
+
 ## [2.3.0] - 2026-12-31
 
 ### Added
