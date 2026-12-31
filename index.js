@@ -710,7 +710,7 @@ async function handleMessages(req, res, authTokenId) {
     }
     // Non-multimodal model received image
     if (upstream.status === 400 && lower.includes('not a multimodal model')) {
-      sendJson(res, 400, { error: { type: 'invalid_request_error', message: `[NVIDIA] ${body.model} does not support image input. Try vision-capable models: meta/llama-3.2-*-vision-instruct, google/gemma-3n-*` } });
+      sendJson(res, 400, { error: { type: 'invalid_request_error', message: `[NVIDIA] ${body.model} does not support image input. Choose a vision-capable model from GET /v1/models` } });
       return;
     }
     // Model not found on NVIDIA
