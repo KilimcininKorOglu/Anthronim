@@ -49,7 +49,7 @@ Sürüm geçmişi [`CHANGELOG.md`](CHANGELOG.md) dosyasındadır.
 
 ## Kurulum
 
-1. Depoyu klonlayın ve bağımlılıkları kurun:
+1. Repoyu klonlayın ve bağımlılıkları kurun:
 
    ```bash
    git clone https://github.com/KilimcininKorOglu/Anthronim.git
@@ -407,7 +407,7 @@ MIT. Tam metin [`LICENSE`](LICENSE) dosyasındadır.
 
 ### Üçüncü taraf lisansları
 
-Node.js, SQLite ve npm paketlerinin lisans metinleri `THIRD_PARTY_LICENSES.txt` dosyasında toplanır. Bu dosya depoda tutulmaz, her Docker derlemesinde yeniden üretilir ve image içinde `/app/THIRD_PARTY_LICENSES.txt` yolunda durur. Çalışan container'dan okumak için:
+Node.js, SQLite ve npm paketlerinin lisans metinleri `THIRD_PARTY_LICENSES.txt` dosyasında toplanır. Bu dosya repoda tutulmaz, her Docker derlemesinde yeniden üretilir ve image içinde `/app/THIRD_PARTY_LICENSES.txt` yolunda durur. Çalışan container'dan okumak için:
 
 ```bash
 docker compose exec anthronim cat /app/THIRD_PARTY_LICENSES.txt
