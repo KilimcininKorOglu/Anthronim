@@ -544,7 +544,7 @@ async function runSingleBench(model, prompt, maxTokens) {
 
     const reader = res.body.getReader();
     while (true) {
-      const { done, value } = await reader.read();
+      const { done } = await reader.read();
       if (done) break;
       if (ttfb === null) ttfb = performance.now() - start;
     }
