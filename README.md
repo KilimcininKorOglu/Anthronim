@@ -235,6 +235,7 @@ Hiçbir değişken tek başına zorunlu değildir. Ancak veritabanında NVIDIA a
 | GET    | `/stats`                                   | İstek sayıları, saatlik dağılım, model kullanımı, benchmark     |
 | GET    | `/set-lang/tr`, `/set-lang/en`             | Arayüz dilini değiştirir                                        |
 | GET    | `/robots.txt`, `/sitemap.xml`, `/llms.txt` | Arama motorları ve yapay zekâ araçları için dosyalar            |
+| POST   | `/theme/light`, `/theme/dark`              | Açık veya koyu tema seçimini cookie'ye yazar                    |
 | POST   | `/register`                                | Doğrulama kodu gönderir: `{ "email": "..." }`                   |
 | POST   | `/verify`                                  | Erişim anahtarı verir: `{ "email": "...", "code": "..." }`      |
 
