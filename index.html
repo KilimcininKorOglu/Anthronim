@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{html_lang}}">
+<html lang="{{html_lang}}"{{theme_attr}}>
 
 <head>
   <meta charset="utf-8">
@@ -9,7 +9,7 @@
   <meta name="description" content="{{meta_desc}}">
   <meta name="author" content="KilimcininKorOglu">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#D4D0C8">
+  <meta name="theme-color">
   <link rel="canonical" href="https://nvidia.hermestech.uk">
 
   <!-- Open Graph (Facebook, LinkedIn) -->
@@ -58,36 +58,25 @@
     <header class="site-header">
       <div>
         <h1 class="logo">Anthronim</h1>
-        <p class="slogan"><span class="new-label">{{new_label}}</span> {{subtitle}}</p>
+        <p class="slogan">{{subtitle}}</p>
       </div>
-      <p class="best-viewed">{{best_viewed}}</p>
-      <details class="menu-mobile">
-        <summary class="btn">{{menu}}</summary>
-        <ul>
-          <li><a href="#kurulum">{{config_header}}</a></li>
-          <li><a href="#sureler">{{benchmark_header}}</a></li>
-          <li><a href="#modeller">{{models_header}}</a></li>
-          <li><a href="#istatistikler">{{stats_header}}</a></li>
-        </ul>
-      </details>
+      <div class="header-tools">
+        <p class="best-viewed">{{best_viewed}}</p>
+        {{theme_button}}
+        <a class="btn btn-primary header-action" href="#erisim">{{access_title}}</a>
+        <details class="menu-mobile">
+          <summary class="btn">{{menu}}</summary>
+          <ul>
+            <li><a href="#kurulum">{{config_header}}</a></li>
+            <li><a href="#sureler">{{benchmark_header}}</a></li>
+            <li><a href="#modeller">{{models_header}}</a></li>
+            <li><a href="#istatistikler">{{stats_header}}</a></li>
+          </ul>
+        </details>
+      </div>
     </header>
 
-    <div class="ticker" id="ticker">
-      <div class="ticker-track">
-        <ul>
-          <li>{{tick_modem}}</li>
-          <li>{{tick_model}}</li>
-          <li>{{tick_bookmark}}</li>
-          <li>{{tick_phone}}</li>
-        </ul>
-        <ul aria-hidden="true">
-          <li>{{tick_modem}}</li>
-          <li>{{tick_model}}</li>
-          <li>{{tick_bookmark}}</li>
-          <li>{{tick_phone}}</li>
-        </ul>
-      </div>
-    </div>
+    {{ticker}}
 
     <nav class="menu" aria-label="{{menu}}">
       <ul>
@@ -101,7 +90,7 @@
     <div class="columns">
       <main class="col-main">
 
-        <section class="action-box" aria-labelledby="accessTitle">
+        <section class="action-box on-yellow" id="erisim" aria-labelledby="accessTitle">
           <h2 id="accessTitle">{{access_title}}</h2>
           <!-- REGISTRATION_START -->
           <form id="regStep1">
@@ -184,10 +173,10 @@
 
       <aside class="col-side col-right" aria-label="{{most_used}}">
         <section class="card" id="topModelsCard" hidden>
-          <h2 class="card-head is-blue">{{most_used}}</h2>
+          <h2 class="card-head on-blue">{{most_used}}</h2>
           <div class="card-body bar-list" id="topModels"></div>
         </section>
-        <section class="promo">
+        <section class="promo on-orange">
           <h2>{{promo_title}}</h2>
           <p>{{promo_text}}</p>
           <a class="btn btn-white" href="https://github.com/kilimcininkoroglu/anthronim">{{promo_button}}</a>
@@ -201,11 +190,11 @@
         <a href="/set-lang/en" lang="en">English</a>
       </div>
       <p>{{credit}}</p>
-      <button type="button" class="btn btn-small ticker-switch" id="tickerSwitch">{{ticker_stop}}</button>
       <p class="mono">Anthronim v2.2.1</p>
     </footer>
   </div>
 
+  {{theme_script}}
   <script>
     const LOCALE = '{{locale}}';
     const byId = id => document.getElementById(id);
@@ -397,15 +386,6 @@
     byId('copyBtn')?.addEventListener('click', copyToken);
 
     // --- Page controls ---
-
-    function setTicker(running) {
-      byId('ticker').classList.toggle('is-started', running);
-      byId('ticker').classList.toggle('is-stopped', !running);
-      byId('tickerSwitch').textContent = running ? '{{ticker_stop}}' : '{{ticker_start}}';
-    }
-
-    setTicker(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-    byId('tickerSwitch').addEventListener('click', () => setTicker(!byId('ticker').classList.contains('is-started')));
 
     const mobileMenu = document.querySelector('.menu-mobile');
     mobileMenu.addEventListener('click', (e) => {

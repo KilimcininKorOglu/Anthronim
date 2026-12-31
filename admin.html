@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{html_lang}}">
+<html lang="{{html_lang}}"{{theme_attr}}>
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="{{admin_meta}}">
-  <meta name="theme-color" content="#D4D0C8">
+  <meta name="theme-color">
   <title>{{admin_title}} - Anthronim</title>
   <link rel="icon" type="image/svg+xml" href="{{favicon}}">
   <style>
@@ -19,17 +19,22 @@
 
     <header class="site-header">
       <p class="logo"><a href="/">Anthronim</a></p>
-      <p class="best-viewed">{{best_viewed}}</p>
-      <details class="menu-mobile">
-        <summary class="btn">{{menu}}</summary>
-        <ul>
-          <li><a href="/admin" aria-current="page">{{panel}}</a></li>
-          <li><a href="/admin/logs">{{logs}}</a></li>
-          <li><a href="/">{{home}}</a></li>
-          <li><form method="POST" action="/admin/logout"><button type="submit" class="btn-link">{{logout}}</button></form></li>
-        </ul>
-      </details>
+      <div class="header-tools">
+        <p class="best-viewed">{{best_viewed}}</p>
+        {{theme_button}}
+        <details class="menu-mobile">
+          <summary class="btn">{{menu}}</summary>
+          <ul>
+            <li><a href="/admin" aria-current="page">{{panel}}</a></li>
+            <li><a href="/admin/logs">{{logs}}</a></li>
+            <li><a href="/">{{home}}</a></li>
+            <li><form method="POST" action="/admin/logout"><button type="submit" class="btn-link">{{logout}}</button></form></li>
+          </ul>
+        </details>
+      </div>
     </header>
+
+    {{ticker}}
 
     <nav class="menu" aria-label="{{menu}}">
       <ul>
@@ -42,7 +47,7 @@
 
     <main class="stack">
       <h1 class="page-title">{{admin_title}}</h1>
-      <p class="notice" id="notice" role="alert" hidden></p>
+      <p class="notice on-yellow" id="notice" role="alert" hidden></p>
 
       <ul class="stat-list is-row">
         <li>{{total_requests}}: <b id="totalRequests">-</b></li>
@@ -53,7 +58,7 @@
       </ul>
 
       <section class="card">
-        <h2 class="card-head is-blue">{{access_keys}}</h2>
+        <h2 class="card-head on-blue">{{access_keys}}</h2>
         <form class="form-row" id="addTokenForm">
           <label class="field is-wide">{{access_key}}
             <input type="text" class="input-mono" name="token" placeholder="hermes-..." autocomplete="off" required>
@@ -70,7 +75,7 @@
       </section>
 
       <section class="card">
-        <h2 class="card-head is-blue">{{api_keys}}</h2>
+        <h2 class="card-head on-blue">{{api_keys}}</h2>
         <form class="form-row" id="addKeyForm">
           <label class="field is-wide">{{api_key}}
             <input type="text" class="input-mono" name="key" placeholder="nvapi-..." autocomplete="off" required>
@@ -86,7 +91,7 @@
       </section>
 
       <section class="card">
-        <h2 class="card-head is-blue">{{benchmark_models}}</h2>
+        <h2 class="card-head on-blue">{{benchmark_models}}</h2>
         <form class="form-row" id="addBenchmarkForm">
           <label class="field is-wide">{{model}}
             <input type="text" class="input-mono" name="model" placeholder="minimaxai/minimax-m3.1-flash" autocomplete="off" required>
@@ -125,10 +130,11 @@
         <a href="/set-lang/tr" lang="tr">Türkçe</a>
         <a href="/set-lang/en" lang="en">English</a>
       </div>
-      <p>{{auto_refresh}}</p>
+      <p>{{credit}}</p>
     </footer>
   </div>
 
+  {{theme_script}}
   <script>
     const API_BASE = '/admin/api';
     const LOCALE = '{{locale}}';

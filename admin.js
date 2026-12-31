@@ -3,7 +3,7 @@ import { timingSafeEqual, createHmac, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { addKey, removeKey, toggleKey, listKeys, getStats, getLogs, addToken, removeToken, toggleToken, updateToken, listTokens, listBenchmarkModels, addBenchmarkModel, removeBenchmarkModel, toggleBenchmarkModel, getSetting, setSetting, safeEqual } from './db.js';
-import { renderTemplate, getLang } from './lang.js';
+import { renderPages, pageKey, parseCookie } from './lang.js';
 import { fetchRawModels } from './models.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -64,12 +64,6 @@ function verifyJwt(token) {
   } catch { return null; }
 }
 
-function parseCookie(req, name) {
-  const header = req.headers.cookie || '';
-  const match = header.split(';').map(c => c.trim()).find(c => c.startsWith(name + '='));
-  return match ? match.slice(name.length + 1) : null;
-}
-
 setInterval(() => {
   const now = Date.now();
   for (const [ip, record] of authFailures) {
@@ -80,7 +74,7 @@ setInterval(() => {
 function preRender(filePath) {
   let raw = fs.readFileSync(join(__dirname, filePath), 'utf8');
   if (ADMIN_PATH !== '/admin') raw = raw.replaceAll('/admin', ADMIN_PATH);
-  return { tr: renderTemplate(raw, 'tr'), en: renderTemplate(raw, 'en') };
+  return renderPages(raw);
 }
 const adminHtml = preRender('admin.html');
 const logsHtml = preRender('logs.html');
@@ -208,19 +202,20 @@ async function readFormBody(req) {
 }
 
 const LOGIN_HTML_RAW = `<!DOCTYPE html>
-<html lang="{{html_lang}}"><head>
+<html lang="{{html_lang}}"{{theme_attr}}><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#D4D0C8">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color">
 <title>{{login_title}} - Anthronim</title>
 <link rel="icon" type="image/svg+xml" href="{{favicon}}">
 <style>
 {{theme_css}}
 </style></head><body>
 <div class="portal">
-<header class="site-header"><p class="logo"><a href="/">Anthronim</a></p><p class="best-viewed">{{best_viewed}}</p></header>
+<header class="site-header"><p class="logo"><a href="/">Anthronim</a></p><div class="header-tools"><p class="best-viewed">{{best_viewed}}</p>{{theme_button}}</div></header>
+{{ticker}}
 <main class="stack">
 <section class="card login">
-<h1 class="card-head is-blue">{{login_title}}</h1>
+<h1 class="card-head on-blue">{{login_title}}</h1>
 <p class="error-text" id="err" role="alert"></p>
 <form method="POST" action="/admin/login">
 <div class="form-table">
@@ -231,21 +226,18 @@ const LOGIN_HTML_RAW = `<!DOCTYPE html>
 </form>
 </section>
 </main>
-<footer class="site-footer"><div class="footer-links"><a href="/set-lang/tr" lang="tr">Türkçe</a><a href="/set-lang/en" lang="en">English</a></div></footer>
+<footer class="site-footer"><div class="footer-links"><a href="/set-lang/tr" lang="tr">Türkçe</a><a href="/set-lang/en" lang="en">English</a></div><p>{{credit}}</p></footer>
 </div>
+{{theme_script}}
 <script>
 const messages = { invalid: '{{login_invalid}}', lockout: '{{login_lockout}}' };
 document.getElementById('err').textContent = messages[new URLSearchParams(location.search).get('error')] || '';
 </script></body></html>`;
-function preRenderLogin() {
-  let raw = ADMIN_PATH === '/admin' ? LOGIN_HTML_RAW : LOGIN_HTML_RAW.replaceAll('/admin/login', ADMIN_PATH + '/login');
-  return { tr: renderTemplate(raw, 'tr'), en: renderTemplate(raw, 'en') };
-}
-const loginHtml = preRenderLogin();
+const loginHtml = renderPages(LOGIN_HTML_RAW.replaceAll('/admin/login', ADMIN_PATH + '/login'));
 
 function sendHtml(req, res, pages) {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'no-store' });
-  res.end(pages[getLang(req)]);
+  res.end(pages[pageKey(req)]);
 }
 
 function sendNotFound(res) {

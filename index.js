@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { initDb, getNextKey, logRequest, hasKeys, validateToken, hasTokens, toggleKey, cleanupOldLogs, getPublicStats, listBenchmarkModels, upsertBenchmark, addToken, addRegistration, findRegistration, incrementRegistrationAttempts, deleteRegistration, cleanupExpiredRegistrations, hasRecentRegistration, deactivateTokenByEmail, hashToken, invalidateTokenCache, closeDb } from './db.js';
 import { handleAdmin, ADMIN_PATH, getClientIp } from './admin.js';
-import { renderTemplate, getLang, translations } from './lang.js';
+import { renderPages, pageKey, getLang, translations, THEMES } from './lang.js';
 import { fetchRawModels } from './models.js';
 
 initDb();
@@ -42,11 +42,8 @@ const REG_IP_MAP_MAX = 10000;
 if (!BREVO_API_KEY || !BREVO_SENDER_EMAIL) {
   indexHtmlRaw = indexHtmlRaw.replace(/<!-- REGISTRATION_START -->[\s\S]*?<!-- REGISTRATION_END -->/, '<p>{{no_brevo}}</p>');
 }
-const indexHtml = { tr: renderTemplate(indexHtmlRaw, 'tr'), en: renderTemplate(indexHtmlRaw, 'en') };
-const indexEtag = {
-  tr: W(indexHtml.tr),
-  en: W(indexHtml.en),
-};
+const indexHtml = renderPages(indexHtmlRaw);
+const indexEtag = Object.fromEntries(Object.entries(indexHtml).map(([key, html]) => [key, W(html)]));
 
 const ROBOTS_TXT = `User-agent: *\nAllow: /\nSitemap: https://nvidia.hermestech.uk/sitemap.xml\n`;
 const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://nvidia.hermestech.uk/</loc><changefreq>daily</changefreq></url>\n</urlset>`;
@@ -90,8 +87,8 @@ const server = http.createServer({ noDelay: true, keepAlive: true }, async (req,
     }
 
     if (pathname === '/') {
-      const lang = getLang(req);
-      const etag = indexEtag[lang];
+      const page = pageKey(req);
+      const etag = indexEtag[page];
       const headers = { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Cache-Control': 'public, max-age=300', 'ETag': etag, 'Vary': 'Cookie' };
       if (matchETag(req.headers['if-none-match'], etag)) {
         res.writeHead(304, headers);
@@ -99,7 +96,7 @@ const server = http.createServer({ noDelay: true, keepAlive: true }, async (req,
         return;
       }
       res.writeHead(200, headers);
-      res.end(indexHtml[lang]);
+      res.end(indexHtml[page]);
       return;
     }
     if (pathname === '/health') {
@@ -129,6 +126,11 @@ const server = http.createServer({ noDelay: true, keepAlive: true }, async (req,
         res.end();
         return;
       }
+    }
+    if (req.method === 'POST' && THEMES.some(theme => pathname === `/theme/${theme}`)) {
+      res.writeHead(204, { 'Set-Cookie': `theme=${pathname.slice(7)}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
+      res.end();
+      return;
     }
     if (pathname === '/v1/models' && req.method === 'GET') {
       const data = await getModels();

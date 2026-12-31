@@ -16,6 +16,12 @@ export const translations = {
     logs: 'Loglar',
     panel: 'Panel',
     best_viewed: 'En iyi 800x600 çözünürlükte görünür',
+    change_theme: 'Temayı değiştir',
+    tick_modem: 'Yanıtlar parça parça gelir, modem sesi dahil değildir',
+    tick_model: 'Model değiştirmek için /model yazman yeter',
+    tick_bookmark: 'Bu sayfayı sık kullanılanlara ekle, adresini unutursun',
+    tick_phone: 'Evden arayan olursa bağlantı kopmaz, merak etme',
+    credit: 'Bu site elle kodlandı, tablolar da gerçekten tablo.',
 
     // Common
     loading: 'Yükleniyor...',
@@ -36,18 +42,10 @@ export const translations = {
     no_data: 'Henüz veri yok.',
     api_key: 'API anahtarı',
     access_key: 'Erişim anahtarı',
-    auto_refresh: 'Sayfa 30 saniyede bir yenilenir.',
 
     // Index page
     meta_desc: 'NVIDIA NIM modellerine Anthropic Messages API ile erişim sağlayan yüksek performanslı proxy sunucu.',
     subtitle: 'NVIDIA NIM modellerini Anthropic Messages API ile kullan',
-    new_label: 'YENİ!',
-    tick_modem: 'Yanıtlar parça parça gelir, modem sesi dahil değildir',
-    tick_model: 'Model değiştirmek için /model yazman yeter',
-    tick_bookmark: 'Bu sayfayı sık kullanılanlara ekle, adresini unutursun',
-    tick_phone: 'Evden arayan olursa bağlantı kopmaz, merak etme',
-    ticker_stop: 'Kayan yazıyı durdur',
-    ticker_start: 'Kayan yazıyı başlat',
     access_title: 'Erişim anahtarı al',
     email_label: 'E-posta adresin',
     email_placeholder: 'ornek@mail.com',
@@ -96,7 +94,6 @@ export const translations = {
     promo_title: 'Kaynak kodu açık!',
     promo_text: 'İndir, kurcala, kendi sunucunda çalıştır. CD ile gelmiyor.',
     promo_button: 'Kaynak kodunu aç',
-    credit: 'Bu site elle kodlandı, tablolar da gerçekten tablo.',
     error_occurred: 'Bir hata oluştu. Tekrar dene.',
     connection_error: 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.',
 
@@ -166,6 +163,12 @@ export const translations = {
     logs: 'Logs',
     panel: 'Panel',
     best_viewed: 'Best viewed at 800x600',
+    change_theme: 'Change theme',
+    tick_modem: 'Answers arrive piece by piece, modem sound not included',
+    tick_model: 'Type /model to switch models',
+    tick_bookmark: 'Bookmark this page before you forget the address',
+    tick_phone: 'Incoming phone calls no longer cut your connection',
+    credit: 'Coded by hand. The tables really are tables.',
 
     // Common
     loading: 'Loading...',
@@ -186,18 +189,10 @@ export const translations = {
     no_data: 'No data yet.',
     api_key: 'API key',
     access_key: 'Access key',
-    auto_refresh: 'This page refreshes every 30 seconds.',
 
     // Index page
     meta_desc: 'High-performance proxy server providing access to NVIDIA NIM models via the Anthropic Messages API.',
     subtitle: 'Use NVIDIA NIM models through the Anthropic Messages API',
-    new_label: 'NEW!',
-    tick_modem: 'Answers arrive piece by piece, modem sound not included',
-    tick_model: 'Type /model to switch models',
-    tick_bookmark: 'Bookmark this page before you forget the address',
-    tick_phone: 'Incoming phone calls no longer cut your connection',
-    ticker_stop: 'Stop the scrolling text',
-    ticker_start: 'Start the scrolling text',
     access_title: 'Get an access key',
     email_label: 'Your email address',
     email_placeholder: 'example@mail.com',
@@ -246,7 +241,6 @@ export const translations = {
     promo_title: 'Open source!',
     promo_text: 'Download it, take it apart, run it on your own server. CD-ROM not included.',
     promo_button: 'Open the source code',
-    credit: 'Coded by hand. The tables really are tables.',
     error_occurred: 'Something went wrong. Try again.',
     connection_error: 'No connection. Check your internet and try again.',
 
@@ -304,24 +298,72 @@ export const translations = {
   },
 };
 
+// Markup every page shares. It may hold {{keys}} of the dictionary.
+const TICKER_ITEMS = '<li>{{tick_modem}}</li><li>{{tick_model}}</li><li>{{tick_bookmark}}</li><li>{{tick_phone}}</li>';
+const partials = {
+  // The items stand twice, so the loop has no gap.
+  ticker: `<div class="ticker on-blue"><div class="ticker-track"><ul>${TICKER_ITEMS}</ul><ul aria-hidden="true" inert>${TICKER_ITEMS}</ul></div></div>`,
+  theme_button: `<button type="button" class="btn btn-icon" id="themeButton" aria-label="{{change_theme}}" title="{{change_theme}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>`,
+  // The page follows the device until the visitor chooses. The server keeps the
+  // choice in an HttpOnly cookie and writes it into <html data-theme>.
+  theme_script: `<script>
+    (() => {
+      const root = document.documentElement;
+      const systemDark = matchMedia('(prefers-color-scheme: dark)');
+      const paintBrowserBar = () => {
+        document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.querySelector('.site-header')).backgroundColor;
+      };
+      document.getElementById('themeButton').addEventListener('click', () => {
+        const isDark = root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches;
+        root.dataset.theme = isDark ? 'light' : 'dark';
+        paintBrowserBar();
+        fetch('/theme/' + root.dataset.theme, { method: 'POST', keepalive: true });
+      });
+      systemDark.addEventListener('change', paintBrowserBar);
+      paintBrowserBar();
+    })();
+  </script>`,
+};
+
 // Values every page shares in both languages.
 const shared = {
   theme_css: fs.readFileSync(new URL('theme.css', import.meta.url), 'utf8'),
   favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFCC00'/%3E%3Ctext x='16' y='26' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%230000CC'%3EA%3C/text%3E%3C/svg%3E",
 };
 
-export function renderTemplate(html, lang) {
-  const dict = translations[lang] || translations.en;
-  return html.replace(/\{\{(\w+)\}\}/g, (_, key) => dict[key] ?? shared[key] ?? key);
+export const THEMES = ['light', 'dark'];
+
+function renderTemplate(html, lang, theme) {
+  const dict = { ...shared, ...translations[lang], theme_attr: theme ? ` data-theme="${theme}"` : '' };
+  return html
+    .replace(/\{\{(\w+)\}\}/g, (tag, key) => partials[key] ?? tag)
+    .replace(/\{\{(\w+)\}\}/g, (_, key) => dict[key] ?? key);
+}
+
+// Renders a page once for each language and theme. The theme is empty until the
+// visitor chooses one. Read a page with pages[pageKey(req)].
+export function renderPages(html) {
+  const pages = {};
+  for (const lang of Object.keys(translations)) {
+    for (const theme of ['', ...THEMES]) pages[lang + theme] = renderTemplate(html, lang, theme);
+  }
+  return pages;
+}
+
+export function pageKey(req) {
+  const theme = parseCookie(req, 'theme');
+  return getLang(req) + (THEMES.includes(theme) ? theme : '');
+}
+
+export function parseCookie(req, name) {
+  const header = req.headers.cookie || '';
+  const match = header.split(';').map(c => c.trim()).find(c => c.startsWith(name + '='));
+  return match ? match.slice(name.length + 1) : null;
 }
 
 export function getLang(req) {
-  const cookie = req.headers.cookie || '';
-  const match = cookie.split(';').map(c => c.trim()).find(c => c.startsWith('lang='));
-  if (match) {
-    const val = match.slice(5);
-    if (val === 'tr' || val === 'en') return val;
-  }
+  const chosen = parseCookie(req, 'lang');
+  if (chosen === 'tr' || chosen === 'en') return chosen;
   const accept = req.headers['accept-language'] || '';
   if (accept.startsWith('tr')) return 'tr';
   return 'en';

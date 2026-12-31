@@ -318,7 +318,7 @@ Kayıt formu e-postaya 6 haneli bir kod gönderir. Kod 10 dakika geçerlidir ve 
 - NVIDIA model listesi
 - Duruma ve modele göre filtrelenen istek logları
 
-Oturum cookie'si `Secure` işaretlidir. Bu yüzden paneli canlı ortamda HTTPS üzerinden açın.
+Oturum ve tema cookie'leri `Secure` işaretlidir. Bu yüzden siteyi canlı ortamda HTTPS üzerinden açın.
 
 ## Güvenlik
 
